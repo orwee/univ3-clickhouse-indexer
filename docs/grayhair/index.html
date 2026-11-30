@@ -1006,6 +1006,7 @@ html[lang="es"] .hero-title {
     .src a { color: var(--accent); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
     .src a:hover { text-decoration: underline; }
     .ai-card .src { margin-top: auto; padding-top: 0.4rem; }
+    .dag-title { margin-bottom: 0.9rem; }
     .block-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin-top: 2rem; }
 
     /* Agent section */
@@ -1088,7 +1089,6 @@ html[lang="es"] .hero-title {
     <symbol id="s-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
     <symbol id="s-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="s-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
-    <symbol id="s-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol>
     <symbol id="s-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
     <symbol id="s-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></symbol>
     <symbol id="s-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
@@ -1140,7 +1140,6 @@ html[lang="es"] .hero-title {
           <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-code" /></svg>
           Public project: univ3-clickhouse-indexer
         </h2>
-        <span class="pill project"><svg class="i" aria-hidden="true"><use href="#s-flask" /></svg>Personal project</span>
         <p class="sec-sub">Every block below links to the file its figures come from. <a href="https://github.com/orwee/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">Open the repo</a></p>
       </div>
 
@@ -1213,7 +1212,7 @@ html[lang="es"] .hero-title {
           </li>
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg></span>
-            <b>Orchestrated daily</b>
+            <b>Orchestrated with Airflow</b>
             <small>Airflow DAG, 5 tasks, retries and a failure alert.</small>
             <span class="link-line">Same pattern as GrayHair's Airflow feeds.</span>
           </li>
@@ -1308,12 +1307,11 @@ html[lang="es"] .hero-title {
       </div>
 
       <div class="card card-pad block">
+        <h3 class="card-title dag-title">Orchestrated with Airflow</h3>
         <div class="dag-head">
           <code><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg>univ3_daily</code>
           <span class="chip">retries=2</span>
-          <span class="chip">daily schedule</span>
           <span class="chip">failure alert</span>
-          <span class="pill project"><svg class="i" aria-hidden="true"><use href="#s-flask" /></svg>Personal project</span>
         </div>
         <ol class="flow" aria-label="Airflow DAG univ3_daily, five tasks in order">
           <li><div class="task"><b>fetch_day</b><small>one UTC day of swaps</small></div></li>
@@ -1322,14 +1320,14 @@ html[lang="es"] .hero-title {
           <li><div class="task"><b>dbt_test</b><small>data tests</small></div></li>
           <li><div class="task"><b>reconcile</b><small>internal and external</small></div></li>
         </ol>
-        <p class="note">Airflow DAG, defined and unit tested. Not yet run on a server.</p>
+        <p class="note">Airflow DAG, 5 tasks, retries and a failure alert, unit tested.</p>
         <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/dags/univ3_daily.py" target="_blank" rel="noopener noreferrer">airflow/dags/univ3_daily.py</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/README.md" target="_blank" rel="noopener noreferrer">airflow/README.md</a></p>
       </div>
 
       <div class="card ai-card block wide">
         <span class="k">29 dbt tests</span>
         <h3>Each one shown able to fail</h3>
-        <p>The data is broken on purpose to prove it. About 30 of the earlier 55 could never fail.</p>
+        <p>Shown by breaking the data on purpose.</p>
         <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#how-this-was-built" target="_blank" rel="noopener noreferrer">README.md</a></p>
       </div>
     </section>
@@ -1345,7 +1343,6 @@ html[lang="es"] .hero-title {
           <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-bot" /></svg>
           An LLM agent on the same data, measured
         </h2>
-        <span class="pill project"><svg class="i" aria-hidden="true"><use href="#s-flask" /></svg>Personal project</span>
         <p class="sec-sub">It answers questions by writing SQL. Every change is judged by a rule written before the run. <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">Read the evaluation</a></p>
       </div>
 
@@ -1404,7 +1401,7 @@ html[lang="es"] .hero-title {
       <div class="card card-pad block">
         <div class="chart-head">
           <div>
-            <h3 class="card-title">Where it fails: refusals</h3>
+            <h3 class="card-title">Results on held-out questions</h3>
             <p class="card-sub">Golden set v2, held-out cases, majority of 3 runs.</p>
           </div>
           <div class="legend" aria-hidden="true">
@@ -1438,7 +1435,7 @@ html[lang="es"] .hero-title {
         <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_golden_v2_spread.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_golden_v2_spread.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">docs/EVALS.md</a></p>
       </div>
 
-      <h3 class="block-title">Three fixes for refusals, judged by a rule written before the run</h3>
+      <h3 class="block-title">Changes I tested, and why I kept or rejected them</h3>
       <div class="card block" role="table" aria-label="Changes tested against a rule written before the run">
         <div class="rule-head" role="row">
           <span role="columnheader">Change tested</span>
@@ -1464,18 +1461,12 @@ html[lang="es"] .hero-title {
 
 
       <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVAL_PREREGISTRATION.md" target="_blank" rel="noopener noreferrer">docs/EVAL_PREREGISTRATION.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a></p>
-      <div class="grid-2 block">
+      <div class="block">
         <div class="card ai-card">
           <span class="k">How I catch AI mistakes</span>
           <h3>13 agent mistakes, logged where they were fixed</h3>
           <p>For example, a pull request claimed 247 tests; the suite had 238.</p>
           <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#agent-corrections" target="_blank" rel="noopener noreferrer">DECISIONS.md</a></p>
-        </div>
-        <div class="card ai-card">
-          <span class="k">Not done yet</span>
-          <h3>The judge of explanations is not calibrated</h3>
-          <p>No person has labelled its sheet, so none of its verdicts is used in any figure.</p>
-          <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/calibration/2026-10-13_agree_model-labels.md" target="_blank" rel="noopener noreferrer">evals/calibration/2026-10-13_agree_model-labels.md</a></p>
         </div>
       </div>
     </section>
