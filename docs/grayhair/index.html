@@ -1201,20 +1201,18 @@ html[lang="es"] .hero-title {
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-repeat" /></svg></span>
             <b>Idempotent loads</b>
-            <small>A rerun never duplicates. Without it, a total read 10.0% high.</small>
-            <span class="link-line">Rerunning a migrated feed never duplicates data.</span>
+            <small>A rerun never duplicates data. Without it, a total read 10.0% high.</small>
           </li>
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-check" /></svg></span>
             <b>Reconciled against the source</b>
-            <small>188 pool-days, 0 internal differences. External gaps located to the hour.</small>
+            <small>188 pool-days, 0 internal differences. External gaps located to a day and usually an hour.</small>
             <span class="link-line">How I'd validate each migrated feed: old and new in parallel until they match.</span>
           </li>
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg></span>
             <b>Orchestrated with Airflow</b>
             <small>Airflow DAG, 5 tasks, retries and a failure alert.</small>
-            <span class="link-line">Same pattern as GrayHair's Airflow feeds.</span>
           </li>
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-search" /></svg></span>
