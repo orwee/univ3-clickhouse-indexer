@@ -304,8 +304,8 @@ bottom.
 
 ## R16. The overview's counts are counted, not looked up
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/119
 - Pillar: A
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/109
 - **Why.** `docs/overview.html` says "28 recorded decisions" and `DECISIONS.md` has 29. The
