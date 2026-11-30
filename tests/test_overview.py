@@ -36,6 +36,10 @@ OWNER_STATED = "data engineer and ML specialist in Madrid, statistician by train
 # again, so it holds the links.
 AGENT_PULLS = (84, 85, 86)
 
+# The day the merged pull requests were counted. A test without network cannot count them
+# again, so the page says this date next to the figures, and so does every comment below.
+MERGED_READ_ON = "2026-10-26"
+
 # Who merged the pull requests, checked on 2026-10-26 and kept here because a test without
 # network cannot check it again. GitHub's `merged_by`, read for every pull request: 91 merged
 # (#48 was closed unmerged), 90 by orwee and #1 by robertofd31. `git log main --merges
@@ -74,8 +78,26 @@ FIGURES = [
     ("8 of 53", RESULTS + "2026-10-13_cost.md", "8 of 53 ended in an error"),
     ("15.3 s against 5.6 s", RESULTS + "2026-10-13_cost.md", "| 15.32 |"),
     ("29 dbt tests", "README.md", "each of the 29 dbt tests"),
-    ("28 recorded decisions", "DECISIONS.md", "\n## 28. "),
 ]
+
+DECISIONS = REPO_ROOT / "DECISIONS.md"
+
+
+def decision_numbers(text: str) -> list[int]:
+    """The numbers of the decision headings (`## 12. ...`), in the order they appear."""
+    return [int(n) for n in re.findall(r"^## (\d+)\. ", text, re.M)]
+
+
+def stated_decisions(page: str) -> list[int]:
+    """Every count of decisions the page states, as in "29 recorded decisions"."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    return [int(n) for n in re.findall(r"(\d+) recorded decisions", text)]
+
+
+def decisions_mismatch(page: str, decisions: str) -> list[int]:
+    """The counts the page states that differ from the decisions the file has."""
+    counted = len(decision_numbers(decisions))
+    return [n for n in stated_decisions(page) if n != counted]
 
 
 @pytest.fixture(scope="module")
@@ -192,6 +214,39 @@ def test_the_agents_work_links_to_its_examples(page):
     assert sentence, "the sentence on the agents' work is missing"
     linked = [int(n) for n in re.findall(rf'href="{re.escape(REPO)}/pull/(\d+)"', sentence[1])]
     assert tuple(linked) == AGENT_PULLS
+
+
+def test_the_decisions_are_counted_not_looked_up(page):
+    text = DECISIONS.read_text(encoding="utf-8")
+    numbers = decision_numbers(text)
+    assert numbers == list(range(1, len(numbers) + 1)), "decisions are numbered 1, 2, 3..."
+    assert stated_decisions(page), "the page no longer states how many decisions there are"
+    assert not decisions_mismatch(page, text), (
+        f"the page states {stated_decisions(page)} decisions, DECISIONS.md has {len(numbers)}"
+    )
+
+
+def test_a_stale_count_of_decisions_is_caught():
+    """The page said 28 when the file had 29. The old check, that a heading `## 28.` exists,
+    passed; the count does not."""
+    page = "<li>28 recorded decisions, and the agents' mistakes kept in a dated log</li>"
+    decisions = "".join(f"## {n}. A decision\n\nText.\n\n" for n in range(1, 30))
+    assert "\n## 28. " in decisions  # what the old check looked for: still there
+    assert decisions_mismatch(page, decisions) == [28]
+    assert not decisions_mismatch(page.replace("28", "29"), decisions)
+
+
+def test_a_page_without_decisions_states_none():
+    assert stated_decisions("<p>No count here.</p>") == []
+
+
+def test_the_merged_pull_requests_say_when_they_were_counted(page):
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    figures = re.findall(r"(\d+) pull requests merged( as of (\d{4}-\d{2}-\d{2}))?", text)
+    assert len(figures) == 2, "the card and the list both state the count"
+    for count, _, read_on in figures:
+        assert count == "91"
+        assert read_on == MERGED_READ_ON, f"{count} merged pull requests without the date read"
 
 
 def test_who_merged_the_pull_requests_is_stated_and_linked(page):
