@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roberto Fajardo | Data Engineer &amp; Analyst</title>
+<meta name="description" content="Roberto Fajardo, Data Engineer &amp; Analyst. Reliable data pipelines, validated end to end.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+<style>
+/* Base Reset & Variables */
+:root {
+  /* Dark Theme Colors (Default) */
+  --bg-color: #050505;
+  --surface-color: rgba(255, 255, 255, 0.03);
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  
+  --text-primary: #f5f5f5;
+  --text-secondary: #a1a1aa;
+  
+  --primary-color: #3b82f6; /* Blue */
+  --primary-hover: #2563eb;
+  
+  --glow-1: rgba(59, 130, 246, 0.2);
+  --glow-2: rgba(139, 92, 246, 0.2);
+  
+  --glass-bg: rgba(10, 10, 10, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --bg-color: #fafafa;
+  --surface-color: rgba(0, 0, 0, 0.02);
+  --surface-border: rgba(0, 0, 0, 0.08);
+  --surface-hover: rgba(0, 0, 0, 0.04);
+  
+  --text-primary: #171717;
+  --text-secondary: #52525b;
+  
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  
+  --glow-1: rgba(59, 130, 246, 0.1);
+  --glow-2: rgba(139, 92, 246, 0.1);
+  
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Background Effects */
+.background-effects {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.7;
+}
+
+.glow-1 {
+  top: -10%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, var(--glow-1) 0%, transparent 70%);
+}
+
+.glow-2 {
+  bottom: -10%;
+  right: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, var(--glow-2) 0%, transparent 70%);
+}
+
+/* Layout */
+.container {
+  width: min(1000px, 90%);
+  margin: 0 auto;
+}
+
+.section {
+  padding: 5rem 0;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+.gradient-text {
+  background: linear-gradient(to right, #3b82f6, #8b5cf6, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: var(--text-primary);
+}
+
+.title-icon {
+  color: var(--primary-color);
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: all 0.3s ease;
+}
+
+.nav-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+}
+
+.brand {
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.5rem;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+/* Language Selector */
+.lang-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-right: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+.lang-btn:hover {
+  color: var(--primary-color);
+}
+
+.lang-btn.active {
+  color: var(--primary-color);
+  pointer-events: none;
+}
+
+.lang-separator {
+  color: var(--glass-border);
+  font-weight: 300;
+  opacity: 0.5;
+}
+
+.theme-toggle, .menu-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: background 0.2s ease;
+}
+
+.theme-toggle:hover, .menu-toggle:hover {
+  background: var(--surface-hover);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* Glass Card styling */
+.glass {
+  background: var(--surface-color);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+}
+
+html .glass:hover {
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--surface-color);
+  color: var(--text-primary);
+  border-color: var(--surface-border);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+html .btn-secondary:hover {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Hero Section */
+.hero {
+  padding-top: 10rem;
+  padding-bottom: 5rem;
+}
+
+.hero-content {
+  max-width: 800px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  background: var(--surface-color);
+  border: 1px solid var(--surface-border);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #10b981; /* emerald */
+  border-radius: 50%;
+  box-shadow: 0 0 10px #10b981;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+html[lang="es"] .hero-title {
+  font-size: clamp(2.2rem, 5.5vw, 4rem);
+}
+
+.lead {
+  font-size: clamp(1.1rem, 2vw, 1.25rem);
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  max-width: 650px;
+}
+
+.lead strong {
+  color: var(--text-primary);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Timeline (Experiencia) */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--surface-border);
+}
+
+.timeline-item {
+  position: relative;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -2rem;
+  top: 1.5rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 2px solid var(--bg-color);
+  box-shadow: 0 0 0 4px var(--surface-border);
+  z-index: 2;
+}
+
+.timeline-content {
+  padding: 1.5rem;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.role {
+  color: var(--primary-color);
+  font-size: 1.2rem;
+  margin-bottom: 0.2rem;
+}
+
+.company {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.period {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.3rem 0.8rem;
+  background: var(--surface-color);
+  border-radius: 20px;
+  border: 1px solid var(--surface-border);
+}
+
+.timeline-content p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.timeline-content strong {
+  color: var(--text-primary);
+}
+
+/* Certifications */
+.certifications-section {
+  margin-top: 3rem;
+}
+
+.subsection-title {
+  font-size: 1.3rem;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--primary-color);
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.cert-item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.cert-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-color);
+}
+
+.cert-item .dev-icon {
+  width: 22px;
+  height: 22px;
+  background-color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.cert-info h4 {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+  line-height: 1.3;
+}
+
+.cert-info p {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Projects Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.project-content {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  gap: 1rem;
+}
+
+.project-header .project-title {
+  margin-bottom: 0;
+}
+
+.project-title {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.project-desc {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--primary-color);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  font-weight: 500;
+}
+
+.project-actions {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--surface-border);
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* About Section */
+.about-content {
+  padding: 2rem;
+}
+
+.about-content p {
+  margin-bottom: 1.2rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+.about-content p:last-child {
+  margin-bottom: 0;
+}
+
+.about-content strong {
+  color: var(--text-primary);
+}
+
+/* Contact Section */
+.contact-card {
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.contact-desc {
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 1rem auto 2rem;
+  font-size: 1.05rem;
+}
+
+.contact-btn {
+  padding: 0.8rem 2rem;
+  font-size: 1.1rem;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--surface-border);
+  padding: 2rem 0;
+  margin-top: 4rem;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-links a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+  color: var(--text-primary);
+}
+
+/* Animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: flex;
+  }
+  
+  .nav {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background: var(--bg-color);
+    border-bottom: 1px solid var(--surface-border);
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.5rem;
+    transform: translateY(-150%);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 40;
+  }
+  
+  .nav.open {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  
+  .timeline-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .skills-container {
+    padding: 1.5rem;
+  }
+
+  .skills-list li {
+    align-items: flex-start;
+    font-size: 0.85rem;
+    gap: 0.45rem;
+  }
+
+  .skill-text strong {
+    white-space: normal;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+}
+
+/* Skills Section */
+.skills-container {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.skills-group h3 {
+  margin-bottom: 1.2rem;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+}
+
+.tags.large {
+  gap: 0.8rem;
+}
+
+.tags.large .tag {
+  font-size: 0.95rem;
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  background: var(--surface-color);
+  border: 1px solid var(--surface-border);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.tags.large .tag:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.tags.outline .tag {
+  background: transparent;
+  border: 1px dashed var(--surface-border);
+}
+
+.tags.outline .tag:hover {
+  border: 1px solid var(--primary-color);
+}
+
+.skills-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.skills-list li {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skills-list li .dev-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: var(--primary-color);
+  vertical-align: middle;
+}
+
+.skills-list li svg.lucide {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--primary-color);
+  vertical-align: middle;
+}
+
+.skills-list li strong {
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.skill-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Icon specific styling */
+.tag {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dev-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  background-color: currentColor;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+
+.tag-highlight {
+  border-color: var(--primary-color) !important;
+  background: rgba(59, 130, 246, 0.05) !important;
+}
+
+.tag-highlight:hover {
+  background: rgba(59, 130, 246, 0.1) !important;
+}
+
+
+    /* Page-only styles. Colours, radii, fonts and buttons come from /styles.css (light theme). */
+    body {
+      --card: #ffffff;
+      --line: var(--surface-border);
+      --ink: var(--text-primary);
+      --ink-2: var(--text-secondary);
+      --accent: var(--primary-color);
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --good: #047857;
+      --good-soft: rgba(4, 120, 87, 0.09);
+      --warn: #92400e;
+      --warn-soft: rgba(217, 145, 0, 0.14);
+      --crit: #be123c;
+      --crit-soft: rgba(190, 18, 60, 0.07);
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12'%3E%3Cpath d='M1 6h24M20 1.5 25.5 6 20 10.5' fill='none' stroke='%23a1a1aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .i { width: 20px; height: 20px; flex: none; }
+
+    .site-header .status-badge { margin-bottom: 0; }
+    .hero { padding-top: 8.5rem; padding-bottom: 1.5rem; }
+    .hero-title { margin-bottom: 0.5rem; }
+    .hero-role { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 600; color: var(--accent); margin-bottom: 1rem; }
+    .hero .lead { margin-bottom: 2rem; }
+    .section { padding: 3.25rem 0; }
+
+    .sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-bottom: 1.75rem; }
+    .sec-head .section-title { margin-bottom: 0; font-size: clamp(1.45rem, 3.4vw, 2rem); }
+    .sec-head .title-icon { flex: none; }
+    .sec-sub { flex-basis: 100%; color: var(--ink-2); font-size: 1rem; }
+    .sec-sub a, .text-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .sec-sub a:hover, .text-link:hover { text-decoration: underline; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    .block { margin-top: 1.25rem; }
+    .card-pad { padding: 1.5rem; }
+    .card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+    .card-sub { color: var(--ink-2); font-size: 0.9rem; margin-top: 0.2rem; }
+    .note { color: var(--ink-2); font-size: 0.85rem; margin-top: 1rem; }
+
+    /* Status pills */
+    .pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.82rem; font-weight: 600; line-height: 1.3; }
+    .pill .i { width: 15px; height: 15px; }
+    .pill.prod { background: var(--good-soft); color: var(--good); }
+    .pill.project { background: var(--accent-soft); color: var(--accent); }
+    .pill.cert { background: var(--warn-soft); color: var(--warn); }
+    .pill.alert { background: var(--crit-soft); color: var(--crit); }
+
+    /* Flow diagrams */
+    .flow { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 30px; }
+    .flow > li { position: relative; }
+    .flow > li + li::before { content: ''; position: absolute; left: -29px; top: 50%; width: 28px; height: 12px; margin-top: -6px; background: var(--arrow) center / contain no-repeat; }
+    .node { height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem 0.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.5rem; }
+    .node .ico { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+    .node b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+    .node small { display: block; color: var(--ink-2); font-size: 0.78rem; line-height: 1.35; margin-top: 0.15rem; }
+    .stack { display: grid; gap: 10px; height: 100%; }
+    .stack .node { padding: 0.7rem 0.6rem; }
+
+    .has-trigger { margin-top: 0.5rem; align-items: center; }
+    .has-trigger .node { height: auto; }
+    .trigger { position: absolute; bottom: calc(100% + 18px); left: 50%; transform: translateX(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem; border-radius: 9999px; border: 1px dashed #a1a1aa; background: var(--card); color: var(--ink-2); font-size: 0.8rem; font-weight: 500; }
+    .trigger .i { width: 15px; height: 15px; color: var(--accent); }
+    .trigger::after { content: ''; position: absolute; top: calc(100% + 1px); left: 50%; height: 17px; border-left: 2px dashed #a1a1aa; }
+
+    /* Stat tiles */
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .tile { padding: 1.4rem 1.5rem; }
+    .tile .v { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 4.4vw, 2.75rem); line-height: 1.05; letter-spacing: -0.02em; }
+    .tile .v.words { font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.15; }
+    .tile .v .of { font-size: 0.5em; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+    .tile .k { color: var(--ink-2); font-size: 0.92rem; margin-top: 0.45rem; }
+    .tile .top { display: flex; align-items: center; gap: 0.5rem; color: var(--accent); margin-bottom: 0.9rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+    .chip { font-size: 0.8rem; padding: 0.22rem 0.6rem; border-radius: 9999px; border: 1px solid var(--line); background: var(--bg-color); color: var(--ink-2); }
+    .chip strong { color: var(--ink); }
+
+    /* Bar chart */
+    .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem 1.5rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.82rem; color: var(--ink-2); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+    .sw.dup, .seg.dup { background: repeating-linear-gradient(135deg, var(--crit) 0 4px, #e06a88 4px 6px); }
+    .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin-top: 1.4rem; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.75rem; margin-bottom: 0.8rem; font-weight: 600; font-size: 0.92rem; }
+    .bar-row { margin-top: 0.7rem; }
+    .bar-row .lab { font-size: 0.82rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+    .track { display: flex; align-items: center; gap: 2px; height: 20px; border-left: 1px solid #d4d4d8; }
+    .seg { height: 20px; background: var(--accent); width: var(--w); }
+    .seg.end { border-radius: 0 4px 4px 0; }
+    .track .val { margin-left: 8px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* Airflow DAG */
+    .dag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-bottom: 1.2rem; }
+    .dag-head code, .task b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .dag-head code { font-size: 1rem; font-weight: 600; margin-right: 0.4rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .dag-head code .i { color: var(--accent); }
+    .dag-head .pill { margin-left: auto; }
+    .task { height: 100%; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.7rem 0.8rem; background: var(--bg-color); }
+    .task b { display: block; font-size: 0.86rem; font-weight: 600; }
+    .task small { display: block; color: var(--ink-2); font-size: 0.76rem; margin-top: 0.2rem; }
+
+    /* Failure decision flow */
+    .fail { display: flex; flex-direction: column; align-items: center; }
+    .fail-start { font-size: 0.95rem; padding: 0.55rem 1.1rem; border-radius: 14px; }
+    .fail-start .i { width: 18px; height: 18px; }
+    .stem { width: 0; height: 26px; border-left: 2px solid #d4d4d8; }
+    .steps { width: 100%; padding: 1.1rem; }
+    .num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; display: grid; place-items: center; flex: none; }
+    .fork { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; position: relative; padding-top: 26px; }
+    .fork::before { content: ''; position: absolute; top: 0; left: calc(25% - 7.5px); right: calc(25% - 7.5px); border-top: 2px solid #d4d4d8; }
+    .branch { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .branch::before { content: ''; position: absolute; top: -26px; left: 50%; height: 26px; border-left: 2px solid #d4d4d8; margin-left: -1px; }
+    .cond { font-size: 0.85rem; font-weight: 600; padding: 0.3rem 0.85rem; border-radius: 9999px; background: var(--card); border: 1px solid #d4d4d8; color: var(--ink); margin-bottom: 0.9rem; }
+    .branch .flow { width: 100%; }
+
+    /* Mapping grid */
+    .map-head, .map-row { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.7fr) minmax(0, 1.15fr); gap: 1.25rem; align-items: center; padding: 1rem 1.5rem; }
+    .map-head { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding-top: 1.1rem; padding-bottom: 0.9rem; }
+    .map-row { border-top: 1px solid var(--line); }
+    .need { display: flex; align-items: center; gap: 0.7rem; font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1.3; }
+    .need .i { color: var(--accent); }
+    .bring { color: var(--ink-2); font-size: 0.93rem; }
+    .bring em { display: block; font-style: normal; font-size: 0.85rem; margin-top: 0.25rem; }
+    .state small { display: block; color: var(--ink-2); font-size: 0.78rem; margin-top: 0.35rem; }
+
+    /* AI cards and contact */
+    .ai-card { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+    .ai-card .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+    .ai-card h3 { font-size: 1.05rem; line-height: 1.35; }
+    .ai-card p { color: var(--ink-2); font-size: 0.9rem; }
+    .contact { padding: 2rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
+    .contact .where { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+    .contact .where .i { color: var(--accent); }
+    .contact .hero-actions { gap: 0.75rem; }
+    .site-footer { margin-top: 2rem; }
+
+    .fork-arrow { display: none; width: 28px; height: 12px; margin: 13px 0; transform: rotate(90deg); background: var(--arrow) center / contain no-repeat; }
+
+
+
+    /* What carries over */
+    .hero { padding-bottom: 2rem; }
+    .carry { padding: 1.5rem; }
+    .carry-title { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); font-family: var(--font-sans); margin-bottom: 1.1rem; }
+    .carry-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+    .carry-grid li { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .carry-grid .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 0.35rem; }
+    .carry-grid b { font-family: var(--font-display); font-weight: 600; font-size: 1rem; line-height: 1.3; }
+    .carry-grid small { color: var(--ink-2); font-size: 0.86rem; line-height: 1.45; }
+    @media (max-width: 1000px) { .carry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .carry-grid { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .carry { padding: 1.2rem; } }
+
+
+    /* GrayHair version */
+    .steps-5 .node { flex-direction: column; text-align: center; }
+    .steps-5 .node small { font-size: 0.76rem; }
+    .carry .link-line { display: block; margin-top: 0.35rem; padding-top: 0.55rem; border-top: 1px dashed var(--line); color: var(--accent); font-size: 0.84rem; font-weight: 500; line-height: 1.4; }
+    .carry .carry-title { margin-bottom: 1.1rem; }
+    .prune { margin-top: 1rem; }
+    .ai-card.wide { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; }
+    .ai-card.wide p { flex-basis: 100%; }
+    .ai-card .example { color: var(--ink); font-size: 0.88rem; }
+    .ai-card .text-link { font-size: 0.9rem; margin-top: auto; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; padding: 0.9rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .mini-stats b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .mini-stats small { color: var(--ink-2); font-size: 0.8rem; }
+    @media (max-width: 860px) {
+      .steps-5 .node { flex-direction: row; text-align: left; }
+    }
+
+
+    /* Sources and block titles */
+    .src { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.8rem; color: var(--ink-2); font-size: 0.78rem; }
+    .src .i { width: 13px; height: 13px; }
+    .src a { color: var(--accent); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+    .src a:hover { text-decoration: underline; }
+    .ai-card .src { margin-top: auto; padding-top: 0.4rem; }
+    .dag-title { margin-bottom: 0.9rem; }
+    .block-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin-top: 2rem; }
+
+    /* Agent section */
+    .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tools { display: grid; gap: 8px; height: 100%; }
+    .tool { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 0.84rem; font-weight: 600; }
+    .tool .i { width: 16px; height: 16px; color: var(--accent); }
+    .guards { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .guards .chip { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); }
+    .guards .chip .i { width: 14px; height: 14px; color: var(--accent); }
+    .sw.ok { background: var(--accent); }
+    .rule-head, .rule-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr); gap: 1.25rem; align-items: center; padding: 1rem 1.5rem; }
+    .rule-head { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 0.8rem; }
+    .rule-row { border-top: 1px solid var(--line); }
+    .rule-row .what { font-family: var(--font-display); font-weight: 600; }
+    .rule-row .res { color: var(--ink-2); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .rule-row .res strong { color: var(--ink); }
+    .pill.neutral { background: var(--bg-color); color: var(--ink-2); border: 1px solid var(--line); }
+    .pill.neutral .i { color: var(--ink-2); }
+    .cost .bar-row .lab strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .ai-card .k { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.01em; }
+    @media (max-width: 1000px) { .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 860px) {
+      .tiles.four, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .rule-head { display: none; }
+      .rule-row { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; padding: 1.1rem 1.2rem; }
+      .rule-row:first-of-type { border-top: 0; }
+    }
+    @media (max-width: 860px) {
+      .hero { padding-top: 7rem; }
+      .section { padding: 2.5rem 0; }
+      .flow { grid-auto-flow: row; gap: 26px; }
+      .flow > li + li::before { left: 50%; top: -19px; margin: 0 0 0 -14px; transform: rotate(90deg); }
+      .node { flex-direction: row; justify-content: flex-start; text-align: left; gap: 0.8rem; padding: 0.8rem 1rem; }
+      .has-trigger { margin-top: 0; align-items: stretch; }
+      .node { height: auto; }
+      .trigger { position: static; transform: none; display: flex; justify-content: center; margin: 6px auto 0; width: fit-content; }
+      .trigger::after { display: none; }
+      .tiles, .panels { grid-template-columns: minmax(0, 1fr); }
+      .tile { padding: 1.2rem 1.25rem; }
+      .card-pad, .ai-card { padding: 1.2rem; }
+      .dag-head .pill { margin-left: 0; }
+      .fork { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; }
+      .fork::before, .branch::before { display: none; }
+      .branch { padding-top: 38px; }
+      .branch::after { content: ''; position: absolute; top: 13px; left: 50%; width: 28px; height: 12px; margin-left: -14px; transform: rotate(90deg); background: var(--arrow) center / contain no-repeat; }
+      .branch:first-child::after { display: none; }
+      .branch:first-child { padding-top: 0; }
+      .fork-stem { display: none; }
+      .fork-arrow { display: block; }
+      .map-head { display: none; }
+      .map-row { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; padding: 1.1rem 1.2rem; }
+      .map-row:first-of-type { border-top: 0; }
+      .contact { flex-direction: column; align-items: flex-start; }
+    }
+  
+
+    /* Artifact preview: side gutter and safe areas */
+    .container { width: min(1000px, 100%); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .site-header { top: 0; padding-top: env(safe-area-inset-top, 0px); }
+    body { background-color: var(--bg-color); color: var(--text-primary); }
+
+</style>
+</head>
+
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="b-airflow" viewBox="0 0 24 24" fill="currentColor"><path d="M17.195 16.822l4.002-4.102C23.55 10.308 23.934 5.154 24 .43a.396.396 0 0 0-.246-.373.392.392 0 0 0-.437.09l-6.495 6.658-4.102-4.003C10.309.45 5.154.066.43 0H.423a.397.397 0 0 0-.277.683l6.658 6.494-4.003 4.103C.45 13.692.065 18.846 0 23.57a.398.398 0 0 0 .683.282l6.494-6.657 3.934 3.837.17.165c2.41 2.353 7.565 2.737 12.288 2.803h.006a.397.397 0 0 0 .277-.683l-6.657-6.495zm-.409-9.476c.04.115.05.24.031.344-.17.96-1.593 2.538-4.304 3.87a.597.597 0 0 0-.08-.079c1.432-3.155 1.828-5.61 1.175-7.322l3.058 2.984.12.203zm-.131 9.44a.73.73 0 0 1-.347.031c-.96-.171-2.537-1.594-3.87-4.307a.656.656 0 0 0 .08-.078l-.001.001c3.155 1.432 5.61 1.83 7.324 1.174l-2.969 3.043M23.568.392a.05.05 0 0 1 .052-.011c.018.006.03.024.029.043-.065 4.655-.437 9.726-2.703 12.05-1.53 1.565-4.326 1.419-8.283-.377.006-.037.021-.07.02-.108 0-.044-.017-.082-.026-.123 2.83-1.39 4.315-3.037 4.506-4.115.057-.322-.009-.542-.102-.688l6.507-6.67V.392zM.393.43A.045.045 0 0 1 .382.38C.39.36.403.343.425.35c4.655.065 9.727.438 12.05 2.703l.002.002c1.56 1.527 1.415 4.323-.379 8.28-.033-.005-.062-.02-.097-.02h-.008c-.045.001-.084.019-.126.027-1.39-2.83-3.037-4.314-4.115-4.506-.323-.057-.542.01-.688.103L.393.43zm11.94 11.563a.331.331 0 0 1-.327.335H12a.332.332 0 0 1-.004-.661c.172.016.333.144.335.326h.002zm-5.12 4.661a.722.722 0 0 1-.03-.345c.17-.96 1.595-2.54 4.309-3.873.013.016.019.035.033.05.013.012.03.017.044.028-1.434 3.158-1.83 5.613-1.177 7.326l-3.041-2.967m-.006-9.659a.735.735 0 0 1 .345-.031c.961.17 2.54 1.594 3.871 4.306a.597.597 0 0 0-.079.08c-2.167-.983-4.007-1.484-5.498-1.484-.68 0-1.289.103-1.825.308L7.128 7.35M.43 23.607c-.018.018-.038.015-.052.01-.019-.007-.028-.021-.028-.043.065-4.654.437-9.725 2.703-12.049 1.527-1.565 4.325-1.419 8.286.378-.006.035-.02.067-.02.104 0 .043.018.083.026.124-2.831 1.391-4.317 3.04-4.51 4.117-.057.322.01.542.103.688L.43 23.607zm23.144.042c-4.655-.065-9.726-.437-12.05-2.703l-.005-.006c-1.56-1.526-1.412-4.322.383-8.279.033.005.064.02.098.02h.009c.043 0 .08-.018.122-.027 1.39 2.832 3.036 4.317 4.115 4.51.083.014.16.021.23.021a.776.776 0 0 0 .45-.133l6.68 6.516c.02.02.016.04.01.052a.042.042 0 0 1-.042.029z"/></symbol>
+    <symbol id="b-clickhouse" viewBox="0 0 24 24" fill="currentColor"><path d="M21.333 10H24v4h-2.667ZM16 1.335h2.667v21.33H16Zm-5.333 0h2.666v21.33h-2.666ZM0 22.665V1.335h2.667v21.33zm5.333-21.33H8v21.33H5.333Z"/></symbol>
+    <symbol id="b-dbt" viewBox="0 0 24 24" fill="currentColor"><path d="M17.9004 9.3763a8.1488 8.1488 0 0 0-3.0421-3.1206l1.7708.8385a10.2874 10.2874 0 0 1 3.74 3.0007l3.234-5.9295a2.8546 2.8546 0 0 0-.0611-2.9604C22.7566.0371 21.2112-.3409 19.9754.3327l-5.8749 3.2101a4.3612 4.3612 0 0 1-4.1761 0L4.1769.408a2.8545 2.8545 0 0 0-2.9592.0632c-1.1673.7853-1.5452 2.33-.8723 3.5655L3.55 9.9106a4.3612 4.3612 0 0 1 0 4.1772l-3.1272 5.743a2.86 2.86 0 0 0 .085 2.9974c.794 1.1438 2.3225 1.5054 3.5448.8385l6.0581-3.3049a10.2877 10.2877 0 0 1-3.0051-3.7454l-.8374-1.7708a8.148 8.148 0 0 0 3.1206 3.0421l10.5832 5.779c1.2213.666 2.7481.3055 3.5426-.8363a2.8699 2.8699 0 0 0 .0796-3.0018L17.9004 9.3763zm3.3801-7.7351c.6022 0 1.0904.4882 1.0904 1.0904s-.4882 1.0904-1.0904 1.0904-1.0904-.4882-1.0904-1.0904.4882-1.0904 1.0904-1.0904zM2.7442 3.822c-.6022 0-1.0904-.4882-1.0904-1.0904s.4882-1.0904 1.0904-1.0904 1.0904.4882 1.0904 1.0904S3.3464 3.822 2.7442 3.822zm0 18.5363c-.6022 0-1.0904-.4882-1.0904-1.0904 0-.6022.4882-1.0904 1.0904-1.0904s1.0904.4882 1.0904 1.0904c0 .6022-.4882 1.0904-1.0904 1.0904zm10.3585-11.4489c-1.2008-.0035-2.177.9672-2.1805 2.1679a2.1738 2.1738 0 0 0 .7052 1.6091c-1.4872-.2091-2.5234-1.5843-2.3142-3.0716.2091-1.4872 1.5843-2.5234 3.0716-2.3142a2.7194 2.7194 0 0 1 2.3142 2.3142 2.1623 2.1623 0 0 0-1.5963-.7054zm8.1778 11.4489c-.6022 0-1.0904-.4882-1.0904-1.0904 0-.6022.4882-1.0904 1.0904-1.0904s1.0904.4882 1.0904 1.0904c0 .6022-.4882 1.0904-1.0904 1.0904z"/></symbol>
+    <symbol id="b-ethereum" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></symbol>
+    <symbol id="b-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="b-linkedin" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+    <symbol id="b-python" viewBox="0 0 24 24" fill="currentColor"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></symbol>
+    <symbol id="s-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="s-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="s-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="s-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="s-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    <symbol id="s-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="s-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="s-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="s-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></symbol>
+    <symbol id="s-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="s-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="s-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="s-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="s-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#home" aria-label="Back to top">
+        <span class="brand-text">RF.</span>
+      </a>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        For the GrayHair data team
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero container">
+      <div class="hero-content">
+        <h1 class="hero-title">Roberto Fajardo</h1>
+        <p class="hero-role">Data Engineer &amp; Analyst</p>
+        <p class="lead">On-chain swaps loaded into ClickHouse, modeled with dbt, orchestrated with Airflow and reconciled against an independent source.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/orwee/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#b-github" /></svg>
+            GitHub repo
+          </a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/roberto-fajardo-duro/" target="_blank" rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#b-linkedin" /></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+    <!-- 3. Public project -->
+    <section id="project" class="section container">
+      <div class="sec-head">
+        <h2 class="section-title">
+          <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-code" /></svg>
+          Public project: univ3-clickhouse-indexer
+        </h2>
+        <p class="sec-sub">Every block below links to the file its figures come from. <a href="https://github.com/orwee/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">Open the repo</a></p>
+      </div>
+
+      <ol class="flow" aria-label="Indexer pipeline, from the Ethereum node to reconciliation">
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-ethereum" /></svg></span>
+            <span><b>Ethereum node</b><small>Swap events, JSON-RPC</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-python" /></svg></span>
+            <span><b>Python</b><small>raw landing, idempotent load</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-clickhouse" /></svg></span>
+            <span><b>ClickHouse</b><small>raw table, materialized view</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-dbt" /></svg></span>
+            <span><b>dbt</b><small>models and tests</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-check" /></svg></span>
+            <span><b>Reconciliation</b><small>internal and external</small></span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="tiles block">
+        <div class="card tile">
+          <div class="v">1,240,618</div>
+          <div class="k">swaps indexed</div>
+          <div class="chips"><span class="chip"><strong>4</strong> pools</span><span class="chip"><strong>48</strong> days</span></div>
+        </div>
+        <div class="card tile">
+          <div class="v">188</div>
+          <div class="k">pool-days reconciled internally</div>
+          <div class="chips"><span class="chip"><strong>0</strong> differences</span></div>
+        </div>
+        <div class="card tile">
+          <div class="v">183</div>
+          <div class="k">compared with an independent external source</div>
+          <div class="chips"><span class="chip"><strong>18</strong> flagged for review</span></div>
+        </div>
+      </div>
+
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#what-is-here" target="_blank" rel="noopener noreferrer">README.md</a></p>
+      <div class="card carry block">
+        <h3 class="carry-title">What carries over to a feed migration</h3>
+        <ul class="carry-grid">
+          <li>
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-repeat" /></svg></span>
+            <b>Idempotent loads</b>
+            <small>A rerun never duplicates data. Without it, a total read 10.0% high.</small>
+          </li>
+          <li>
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-check" /></svg></span>
+            <b>Reconciled against the source</b>
+            <small>188 pool-days, 0 internal differences. External gaps located to a day and usually an hour.</small>
+            <span class="link-line">How I'd validate each migrated feed: old and new in parallel until they match.</span>
+          </li>
+          <li>
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg></span>
+            <b>Orchestrated with Airflow</b>
+            <small>Airflow DAG, 5 tasks, retries and a failure alert.</small>
+          </li>
+          <li>
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-search" /></svg></span>
+            <b>Queries that prune</b>
+            <small>Sorting key chosen for filters: 32,768 rows read instead of 634,211.</small>
+            <span class="link-line">Same principle as Snowflake micro-partition pruning.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card card-pad block">
+        <div class="chart-head">
+          <div>
+            <h3 class="card-title">Why the load is idempotent</h3>
+            <p class="card-sub">Test on real data: 1 batch in 10 delivered twice.</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw"></i>Real rows</span>
+            <span><i class="sw dup"></i>Counted twice</span>
+          </div>
+        </div>
+        <div class="panels">
+          <figure role="img" aria-label="Whole table: 988,485 rows read with duplicates left in, 898,404 real rows with an idempotent load. 10.0% overcount.">
+            <div class="panel-head">
+              <span>Whole table, rows</span>
+              <span class="pill alert"><svg class="i" aria-hidden="true"><use href="#s-alert" /></svg>+10.0% overcount</span>
+            </div>
+            <div class="bar-row">
+              <div class="lab">Duplicates left in</div>
+              <div class="track">
+                <span class="seg" style="--w:74.53%" title="898,404 real rows"></span>
+                <span class="seg dup end" style="--w:7.47%" title="90,081 rows delivered twice"></span>
+                <span class="val">988,485</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <div class="lab">Idempotent load</div>
+              <div class="track">
+                <span class="seg end" style="--w:74.53%" title="898,404 real rows"></span>
+                <span class="val">898,404</span>
+              </div>
+            </div>
+          </figure>
+          <figure role="img" aria-label="One day of the biggest pool: 28,179 swaps read with duplicates left in, 23,961 real swaps. 17.6% overcount.">
+            <div class="panel-head">
+              <span>One day of the biggest pool, swaps</span>
+              <span class="pill alert"><svg class="i" aria-hidden="true"><use href="#s-alert" /></svg>+17.6% overcount</span>
+            </div>
+            <div class="bar-row">
+              <div class="lab">Duplicates left in</div>
+              <div class="track">
+                <span class="seg" style="--w:69.73%" title="23,961 real swaps"></span>
+                <span class="seg dup end" style="--w:12.27%" title="Swaps counted twice"></span>
+                <span class="val">28,179</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <div class="lab">Idempotent load</div>
+              <div class="track">
+                <span class="seg end" style="--w:69.73%" title="23,961 real swaps"></span>
+                <span class="val">23,961</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+        <p class="note">No error, no warning. So the load deduplicates and verifies itself.</p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#10-engine-mergetree-with-deduplication-left-to-the-load" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
+      </div>
+
+      <div class="card card-pad block">
+        <div class="chart-head">
+          <div>
+            <h3 class="card-title">Queries that prune</h3>
+            <p class="card-sub">One day of the biggest pool, rows read on the full table.</p>
+          </div>
+          <span class="pill prod">19 times fewer rows</span>
+        </div>
+        <figure class="prune" role="img" aria-label="Sorting key without the time: 634,211 rows read, 78 of 106 granules. Sorting key with the time: 32,768 rows read, 4 of 106 granules.">
+          <div class="bar-row">
+            <div class="lab">Key without the time, 78 of 106 granules</div>
+            <div class="track"><span class="seg dup end" style="--w:82%" title="634,211 rows"></span><span class="val">634,211</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab">Key with the time (chosen), 4 of 106 granules</div>
+            <div class="track"><span class="seg end" style="--w:4.24%" title="32,768 rows"></span><span class="val">32,768</span></div>
+          </div>
+        </figure>
+        <p class="note">With twice the data, the chosen key still reads 32,768 rows.</p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#11-order-by-pool_address-block_timestamp-block_number-log_index-primary-key-on-the-first-two" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
+      </div>
+
+      <div class="card card-pad block">
+        <h3 class="card-title dag-title">Orchestrated with Airflow</h3>
+        <div class="dag-head">
+          <code><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg>univ3_daily</code>
+          <span class="chip">retries=2</span>
+          <span class="chip">failure alert</span>
+        </div>
+        <ol class="flow" aria-label="Airflow DAG univ3_daily, five tasks in order">
+          <li><div class="task"><b>fetch_day</b><small>one UTC day of swaps</small></div></li>
+          <li><div class="task"><b>load_swaps</b><small>idempotent load</small></div></li>
+          <li><div class="task"><b>dbt_run</b><small>seed and models</small></div></li>
+          <li><div class="task"><b>dbt_test</b><small>data tests</small></div></li>
+          <li><div class="task"><b>reconcile</b><small>internal and external</small></div></li>
+        </ol>
+        <p class="note">Airflow DAG, 5 tasks, retries and a failure alert, unit tested.</p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/dags/univ3_daily.py" target="_blank" rel="noopener noreferrer">airflow/dags/univ3_daily.py</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/README.md" target="_blank" rel="noopener noreferrer">airflow/README.md</a></p>
+      </div>
+
+      <div class="card ai-card block wide">
+        <span class="k">29 dbt tests</span>
+        <h3>Each one shown able to fail</h3>
+        <p>Shown by breaking the data on purpose.</p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#how-this-was-built" target="_blank" rel="noopener noreferrer">README.md</a></p>
+      </div>
+    </section>
+
+
+
+
+
+    <!-- AI agent and its evaluation -->
+    <section id="agent" class="section container">
+      <div class="sec-head">
+        <h2 class="section-title">
+          <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-bot" /></svg>
+          An LLM agent on the same data, measured
+        </h2>
+        <p class="sec-sub">It answers questions by writing SQL. Every change is judged by a rule written before the run. <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">Read the evaluation</a></p>
+      </div>
+
+      <ol class="flow" aria-label="How the agent answers a question">
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-msg" /></svg></span>
+            <span><b>Question</b><small>plain English</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-bot" /></svg></span>
+            <span><b>claude-haiku-5-5</b><small>max 6 calls, max 0.25 USD</small></span>
+          </div>
+        </li>
+        <li>
+          <div class="tools">
+            <span class="tool"><svg class="i" aria-hidden="true"><use href="#s-search" /></svg>Describe the schema</span>
+            <span class="tool"><svg class="i" aria-hidden="true"><use href="#s-db" /></svg>Run one read-only SELECT</span>
+            <span class="tool"><svg class="i" aria-hidden="true"><use href="#s-send" /></svg>Submit an answer</span>
+          </div>
+        </li>
+        <li>
+          <div class="node">
+            <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-check" /></svg></span>
+            <span><b>Grounded answer</b><small>must be a cell of its last result, or a refusal</small></span>
+          </div>
+        </li>
+      </ol>
+      <div class="guards">
+        <span class="chip"><svg class="i" aria-hidden="true"><use href="#s-lock" /></svg>Read-only DB user: 5 tables, 10 s, 10,000 rows, 500 MB</span>
+        <span class="chip"><svg class="i" aria-hidden="true"><use href="#s-eye" /></svg>Right answers computed by SQL, never typed</span>
+      </div>
+
+      <div class="tiles four block">
+        <div class="card tile">
+          <div class="v">102<span class="of"> / 110</span></div>
+          <div class="k">held-out questions answered right</div>
+        </div>
+        <div class="card tile">
+          <div class="v">56<span class="of"> / 60</span></div>
+          <div class="k">refused when the data cannot answer</div>
+        </div>
+        <div class="card tile">
+          <div class="v">4.9%</div>
+          <div class="k">hallucination rate</div>
+        </div>
+        <div class="card tile">
+          <div class="v">0.00189</div>
+          <div class="k">USD per question, 6.66 s</div>
+        </div>
+      </div>
+
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_vs_zero-day.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_vs_zero-day.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/AGENT.md" target="_blank" rel="noopener noreferrer">docs/AGENT.md</a></p>
+      <div class="card card-pad block">
+        <div class="chart-head">
+          <div>
+            <h3 class="card-title">Results on held-out questions</h3>
+            <p class="card-sub">Golden set v2, held-out cases, majority of 3 runs.</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw ok"></i>Right</span>
+            <span><i class="sw dup"></i>Wrong</span>
+          </div>
+        </div>
+        <div class="panels">
+          <figure role="img" aria-label="Questions with an answer: 102 right, 8 wrong, out of 110.">
+            <div class="panel-head"><span>Questions with an answer</span></div>
+            <div class="bar-row">
+              <div class="track">
+                <span class="seg" style="--w:78.8%" title="102 right"></span>
+                <span class="seg dup end" style="--w:6.2%" title="8 wrong"></span>
+                <span class="val">102 of 110</span>
+              </div>
+            </div>
+          </figure>
+          <figure role="img" aria-label="Questions the data cannot answer: 56 refused, 4 answered anyway, out of 60.">
+            <div class="panel-head"><span>Questions the data cannot answer</span></div>
+            <div class="bar-row">
+              <div class="track">
+                <span class="seg" style="--w:79.3%" title="56 refused"></span>
+                <span class="seg dup end" style="--w:5.7%" title="4 answered anyway"></span>
+                <span class="val">56 of 60</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+        <p class="note">Hallucination: a value where a refusal was due, or one not found in any result. Set v1 was too easy (98.9% right), so v2 adds 240 harder cases.</p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_golden_v2_spread.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_golden_v2_spread.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">docs/EVALS.md</a></p>
+      </div>
+
+      <h3 class="block-title">Changes I tested, and why I kept or rejected them</h3>
+      <div class="card block" role="table" aria-label="Changes tested against a rule written before the run">
+        <div class="rule-head" role="row">
+          <span role="columnheader">Change tested</span>
+          <span role="columnheader">Result vs the pre-registered rule</span>
+          <span role="columnheader">Decision</span>
+        </div>
+        <div class="rule-row" role="row">
+          <div class="what" role="cell">Refuse early paragraph</div>
+          <div class="res" role="cell">Refusals <strong>17 of 21</strong> before and after: fixed 1 case, broke 1.</div>
+          <div role="cell"><span class="pill neutral"><svg class="i" aria-hidden="true"><use href="#s-minus" /></svg>No difference, not adopted</span></div>
+        </div>
+        <div class="rule-row" role="row">
+          <div class="what" role="cell">Prompt caching</div>
+          <div class="res" role="cell">Cheaper in every run, <strong>0.00171 to 0.00110 USD</strong>. Refusals <strong>15 of 21</strong>, the rule asked for 16.</div>
+          <div role="cell"><span class="pill alert"><svg class="i" aria-hidden="true"><use href="#s-x" /></svg>Not adopted</span></div>
+        </div>
+        <div class="rule-row" role="row">
+          <div class="what" role="cell">"A missing pool-day is zero"</div>
+          <div class="res" role="cell"><strong>110 of 110</strong> right. As the default it refused <strong>54 of 60</strong>, the rule asked for 55.</div>
+          <div role="cell"><span class="pill alert"><svg class="i" aria-hidden="true"><use href="#s-x" /></svg>Not the default</span></div>
+        </div>
+      </div>
+
+
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVAL_PREREGISTRATION.md" target="_blank" rel="noopener noreferrer">docs/EVAL_PREREGISTRATION.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a></p>
+      <div class="block">
+        <div class="card ai-card">
+          <span class="k">How I catch AI mistakes</span>
+          <h3>13 agent mistakes, logged where they were fixed</h3>
+          <p>For example, a pull request claimed 247 tests; the suite had 238.</p>
+          <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#agent-corrections" target="_blank" rel="noopener noreferrer">DECISIONS.md</a></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© 2026 Roberto Fajardo</p>
+      <div class="footer-links">
+        <a href="mailto:robertofd31@gmail.com">Email</a>
+        <span class="separator">•</span>
+        <a href="https://www.linkedin.com/in/roberto-fajardo-duro/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
