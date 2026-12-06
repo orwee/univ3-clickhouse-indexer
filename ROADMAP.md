@@ -335,3 +335,60 @@ bottom.
     change come back in a pull request of their own.
   - R14's status names R03 and no longer #100.
   - Nothing else in either task is rewritten, and no file but `ROADMAP.md` changes.
+
+## R22. A summary of the agent's traces, per question
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- Note: R18 to R21 are proposed in https://github.com/orwee/univ3-clickhouse-indexer/pull/111; the numbers here follow them.
+- **Why.** R07 writes one JSON line per span (`src/agent/traces.py`), and the only way to read
+  them is `grep` on a trace id. Nothing says how long a question takes, how many model and
+  tool calls it spends, or which step is slow, which is what traces are for.
+- **Done when.**
+  - A function in `src/agent/traces.py` (or a small module next to it) reads a traces file
+    and returns, per trace id: the question's status, its total duration, the number of
+    model calls and tool calls, and the slowest span; and, over the file, the median and the
+    95th percentile of the duration per span name. A `python -m` entry point prints it as a
+    table.
+  - Tests on a small synthetic traces file written in the test, including a trace with no
+    root span and a file with a malformed line, each with the behaviour stated in the
+    docstring. No key, no network, no new dependency.
+  - `docs/AGENT.md`, in the section on serving over HTTP, says how to run it on the file
+    the service writes.
+
+## R23. The README's architecture diagram follows the dbt project
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: C
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- **Why.** The `Architecture` diagram in `README.md` is written by hand, and nothing checks
+  it against `dbt/models/`: a model added or a `ref()` changed leaves the lineage on the
+  front page wrong without a failing test.
+- **Done when.**
+  - A test reads every model under `dbt/models/`, extracts its `ref()` and `source()` calls
+    with a regular expression (no dbt compile, no server), and checks that every model
+    appears as a node of the README's first `mermaid` block and every `ref()` as an edge
+    between those nodes; a test shows it failing on a model left out.
+  - Whatever the test finds missing today is added to the diagram in the same pull request,
+    and nothing else in the README changes.
+
+## R24. The daily DAG leaves a status file for its last run
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: A
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- **Why.** Whether the pipeline is up to date can only be seen in Airflow's UI. GOAL.md,
+  criterion 4, asks for 7 consecutive green days summarised in a note, and nothing records a
+  run outside Airflow's own database.
+- **Done when.**
+  - A small function under `src/univ3_indexer/` writes `<data dir>/status/univ3_daily.json`
+    with the run's logical date, when it finished, the rows loaded for the day per listed
+    pool, and the reconciliation's verdict (pool-days compared and flagged), and appends the
+    same object as one line to a history file next to it. Never inside the working copy.
+  - A last task of `univ3_daily`, after `reconcile`, calls it; `tests/test_airflow_dag.py`
+    checks the task order, and a test with synthetic inputs checks both files.
+  - No schema change, no new dependency; `README.md` says where the files are.
