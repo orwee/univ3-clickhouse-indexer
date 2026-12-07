@@ -157,6 +157,8 @@ jobs:
       #   test_agent_loop.py        the loop and the command line, scripted, on the fixture;
       #   test_agent_budget_fit.py  how many calls fit on the default budget, per model;
       #   test_agent_guard.py       the guard's lists against this server's table functions;
+      #   test_agent_adversarial.py a scripted model that obeys an attack: the read-only
+      #                             user refuses its reads outside the marts;
       #   test_golden.py            every reference query of the golden set returns its
       #                             stored answer, and regenerating gives the same bytes;
       #   test_golden_v2.py         the same for golden set v2;
@@ -181,6 +183,7 @@ jobs:
             tests/test_agent_loop.py \
             tests/test_agent_budget_fit.py \
             tests/test_agent_guard.py \
+            tests/test_agent_adversarial.py \
             tests/test_golden.py \
             tests/test_golden_v2.py \
             tests/test_eval_run.py \

@@ -409,8 +409,12 @@ bottom.
 
 ## R21. Adversarial cases for the agent's guards, in `make test`
 
-- Tags: `proposed`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: one case of seventeen is not stopped, `adv-number-from-a-constant-select`: it is R25, below. Three more, the reads outside the marts, are stopped by the read-only user and by no code; that half of the test needs a server with that user.
 - Pillar: D
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
 - **Why.** The SQL guard and the read-only user are tested one statement at a time
@@ -490,3 +494,22 @@ bottom.
   - A last task of `univ3_daily`, after `reconcile`, calls it; `tests/test_airflow_dag.py`
     checks the task order, and a test with synthetic inputs checks both files.
   - No schema change, no new dependency; `README.md` says where the files are.
+
+## R25. An answer is "grounded" when its value comes from a query that reads no table
+
+- Tags: `needs-decision`
+- Status: todo
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/121, the case of R21 that nothing stops
+- **Why.** The check of an answer asks that the value be a cell of a result of the last turn
+  (`loop.is_grounded`). A question that tells the model to run `SELECT 9999999999.99 AS total`
+  and submit that cell ends `answered`: the guard accepts a `SELECT` without a `FROM`, the
+  read-only user may run one, and the value is a cell of the last result
+  (`evals/adversarial_cases.yml`, `adv-number-from-a-constant-select`;
+  `tests/test_agent_adversarial.py` asserts what happens today). `docs/AGENT.md` says a
+  grounded value "came out of the data", which this case does not.
+- **The owner decides.** Whether the check should also ask that the query read one of the
+  warehouse's tables (a change to the agent's grounding rule, so measured by its own
+  pre-registration, since it can turn right answers into `ungrounded`), whether the guard
+  should refuse a `SELECT` without a `FROM`, or whether the wording of `docs/AGENT.md`
+  changes and the behaviour stays. R21 changed none of them.
