@@ -14,7 +14,9 @@ from airflow.models import DagBag  # noqa: E402
 from univ3_indexer import config  # noqa: E402
 
 DAGS = config.REPO_ROOT / "airflow" / "dags"
-ORDER = ["fetch_day", "load_swaps", "check_day", "dbt_run", "dbt_test", "reconcile"]
+ORDER = [
+    "fetch_day", "load_swaps", "check_day", "dbt_run", "dbt_test", "reconcile", "record_run",
+]  # fmt: skip
 
 
 @pytest.fixture(scope="module")
@@ -24,11 +26,11 @@ def dag():
     return bag.dags["univ3_daily"]
 
 
-def test_the_six_tasks_in_order(dag):
+def test_the_seven_tasks_in_order(dag):
     assert sorted(dag.task_ids) == sorted(ORDER)
     for upstream, downstream in zip(ORDER, ORDER[1:], strict=False):
         assert dag.get_task(upstream).downstream_task_ids == {downstream}
-    assert dag.get_task("reconcile").downstream_task_ids == set()
+    assert dag.get_task("record_run").downstream_task_ids == set()
 
 
 def test_retries_catchup_and_one_run_at_a_time(dag):
@@ -57,6 +59,14 @@ def test_check_day_is_given_the_logical_day_between_the_load_and_the_models(dag)
     assert "python -m univ3_indexer.day_check --date {{ ds }}" in check_day.bash_command
     assert check_day.upstream_task_ids == {"load_swaps"}
     assert check_day.downstream_task_ids == {"dbt_run"}
+
+
+def test_record_run_is_the_last_task_and_is_given_the_logical_day(dag):
+    record_run = dag.get_task("record_run")
+    assert "python -m univ3_indexer.run_status --date {{ ds }}" in record_run.bash_command
+    assert record_run.upstream_task_ids == {"reconcile"}
+    # The default rule: it runs only when `reconcile`, and so every task before it, succeeded.
+    assert record_run.trigger_rule == "all_success"
 
 
 def test_every_task_is_one_of_the_commands_the_makefile_runs(dag):

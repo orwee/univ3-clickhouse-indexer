@@ -109,9 +109,9 @@ and what has not, is in the section "The agent and its evaluation" of the
 
 [airflow/dags/univ3_daily.py](../airflow/dags/univ3_daily.py), then
 [airflow/README.md](../airflow/README.md), "Know before you run it". *Question answered: what
-runs the pipeline every day, in what order, and what happens when a step fails?* Six tasks
-in a line, `fetch_day`, `load_swaps`, `check_day`, `dbt_run`, `dbt_test` and `reconcile`, each
-a command that already exists; one run at a time, because every day appends to one landing zone; at
+runs the pipeline every day, in what order, and what happens when a step fails?* Seven tasks
+in a line, `fetch_day`, `load_swaps`, `check_day`, `dbt_run`, `dbt_test`, `reconcile` and
+`record_run`, each a command that already exists; one run at a time, because every day appends to one landing zone; at
 00:30 UTC, after the day's last block is finalized; two retries, and after the last one a
 comment on an issue. Why Airflow, and why this version, is
 [DECISIONS.md](../DECISIONS.md) 25. The DAG has not run on a server yet

@@ -1,6 +1,6 @@
 """univ3_daily: the pipeline as it is today, once per UTC day.
 
-fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile
+fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile -> record_run
 
 Each task is one command that already exists (see the Makefile). The DAG only decides the
 order, the schedule and what to do when a command fails. airflow/README.md explains the
@@ -85,5 +85,13 @@ with DAG(
         task_id="reconcile",
         bash_command=RUN + "make sanity && make fetch-external && make reconcile",
     )
+    # Reached only when everything before it succeeded: the status file of the last run that
+    # finished, and one more line of history, under the data directory
+    # (src/univ3_indexer/run_status.py).
+    record_run = BashOperator(
+        task_id="record_run",
+        bash_command=RUN
+        + "PYTHONPATH=src uv run python -m univ3_indexer.run_status --date {{ ds }}",
+    )
 
-    fetch_day >> load_swaps >> check_day >> dbt_run >> dbt_test >> reconcile
+    fetch_day >> load_swaps >> check_day >> dbt_run >> dbt_test >> reconcile >> record_run

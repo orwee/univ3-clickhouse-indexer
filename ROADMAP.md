@@ -471,8 +471,12 @@ bottom.
 
 ## R24. The daily DAG leaves a status file for its last run
 
-- Tags: `proposed`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the task runs after `reconcile` with Airflow's default rule, so the files record runs that finished; a day with no line in the history did not finish.
 - Pillar: A
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
 - **Why.** Whether the pipeline is up to date can only be seen in Airflow's UI. GOAL.md,

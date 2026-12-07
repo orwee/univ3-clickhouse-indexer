@@ -422,8 +422,12 @@ SQL shell; `make down` stops the server and keeps the data in a named volume.
 
 `univ3_daily` is a daily Airflow 3 DAG (LocalExecutor) that runs `fetch_day` (the swaps of one
 UTC day, `cli --date`), `load_swaps`, `check_day` (stops the run when the day it loaded looks
-cut short, `day_check --date`), `dbt_run`, `dbt_test` and `reconcile`, each a command that can
-also be run by hand. It is opt-in: `make airflow-up` starts it next to ClickHouse from
+cut short, `day_check --date`), `dbt_run`, `dbt_test`, `reconcile` and `record_run`, each a
+command that can also be run by hand. A run that finishes leaves
+`<data dir>/status/univ3_daily.json` (the day, when it finished, the swaps of that day per pool,
+the pool-days the reconciliation compared and flagged) and appends the same object as a line
+to `<data dir>/status/univ3_daily.jsonl`; the data directory is the one `config.data_dir()`
+resolves, outside the working copy. It is opt-in: `make airflow-up` starts it next to ClickHouse from
 `docker-compose.airflow.yml`, `make airflow-down` stops it. It is not in the main
 dependencies. `airflow/README.md` has the steps and explains DAG, operator, scheduler,
 executor, `ds`, retries, catchup and backfill.
