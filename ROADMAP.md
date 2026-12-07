@@ -83,7 +83,10 @@ bottom.
 ## R03. Re-test the coverage-based default with the new guards
 
 - Tags: `needs-run`
-- Status: blocked: waiting for the owner's three runs on https://github.com/orwee/univ3-clickhouse-indexer/pull/100 (`waiting-runs`)
+- Status: todo
+- Note: https://github.com/orwee/univ3-clickhouse-indexer/pull/100 was merged on 2026-11-17 before its three runs and reverted the same day in
+  https://github.com/orwee/univ3-clickhouse-indexer/pull/106, so `main` holds neither the sixth entry nor the prompt change. Both come back
+  in a pull request of their own; the notes below were written before that.
 - Note: the owner decided on 2026-10-27: #100 is not merged before the runs are fetched and
   the rule is applied on it; the reference stays `zero-day`, as the sixth entry says.
 - Note: prepared on 2026-10-27 at the owner's request (Inbox #94): the sixth entry and the
@@ -224,8 +227,8 @@ bottom.
 
 ## R11. A golden-set test that counts every `test_*` database on the server
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
 - Added by: #96, from the report of #92
 - **Why.** #92 reports that `tests/test_golden*.py::test_regenerating_gives_the_same_bytes`
   failed twice while another session ran `make test` on the same server: the test counts
@@ -270,7 +273,7 @@ bottom.
 ## R14. Pre-register a refusal paragraph for other sources and other protocol versions
 
 - Tags: `needs-run`
-- Status: blocked: waits for R03's result (#100)
+- Status: blocked: waits for R03's result
 - Note: the owner said yes on 2026-10-27 in the Inbox (#94): the paragraph drafted in #98's
   description, with the per-run-means guards of R13. Tag changed to `needs-run` in https://github.com/orwee/univ3-clickhouse-indexer/pull/100.
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/98
@@ -322,8 +325,8 @@ bottom.
 
 ## R17. R03 and R14 say what happened to #100
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
 - Pillar: D
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/109
 - **Why.** R03's status still says it waits for runs on #100, and R14 waits for R03's result
@@ -335,3 +338,187 @@ bottom.
     change come back in a pull request of their own.
   - R14's status names R03 and no longer #100.
   - Nothing else in either task is rewritten, and no file but `ROADMAP.md` changes.
+
+## R18. The daily DAG stops when the day it loaded is incomplete
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the alert of R05 names the failed task, `check_day`, and the day, not the reason: `pipeline_alert` posts no error message on purpose. The reason is in the task's log.
+- Pillar: A
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
+- **Why.** `univ3_daily` runs `fetch_day >> load_swaps >> dbt_run >> dbt_test >> reconcile`,
+  and nothing between the load and the models checks that the day is all there: a fetch
+  that stopped early would be modelled and reconciled as if it were the whole day. The data
+  is historical, so a freshness check against the clock (what `dbt source freshness` does)
+  would always fail; the useful check is against the run's own logical date.
+- **Done when.**
+  - A small function under `src/univ3_indexer/` takes, for the run's UTC day, the swap count
+    per listed pool and the latest `block_timestamp`, and returns a verdict with its reason:
+    no row at all for the day across the listed pools, or a latest swap of all listed pools
+    together more than a stated margin before the day's end. A listed pool with no swap that
+    day is reported, not failed on: a pool-day with no row is a valid zero (decision 28).
+    The margin is in its docstring.
+  - A task `check_day` between `load_swaps` and `dbt_run` calls it and fails with that
+    reason, so the existing failure alert (R05) says why.
+  - Tests with synthetic counts for each verdict, and a test in `tests/test_airflow_dag.py`
+    that checks the task order. No schema change, no new dependency.
+  - The "Orchestration" block of `docs/overview.html` lists the check; `tests/test_overview.py`
+    stays green.
+
+## R19. A page where anyone can read the agent answering
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the file is `evals/results/2026-10-20_baseline_39403472270.json`, the first of the three complete baseline runs on v2 that `docs/EVALS.md` lists; it is one constant in `scripts/build_agent_page.py`, and the page says on each build whether the file was asked with today's default.
+- Note: for the owner to confirm: three of the six cards show a pool's address, copied from the agent's SQL or refusal as the results file has it. The build stops on any address that is not a pool of `pools.yml`. The other choice is to leave out records that show one.
+- Pillar: B
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
+- **Why.** A reader who does not run code cannot see the agent do anything: the overview
+  shows scores, not answers. The answers already exist, from paid runs, in the committed
+  results of the `dev` split.
+- **Done when.**
+  - A script writes `docs/agent.html` from the `dev` cases of one committed results file of
+    the current default: six questions chosen by a fixed rule (for example two right, two refused
+    correctly, two wrong), each with the question, the SQL, the answer, the explanation and
+    how it was scored, and a link to the file it comes from. Nothing from `test` is read
+    (`docs/EVALS.md`, "Reading the failures, on `dev` only").
+  - A test checks, without network or key, that every question, SQL and answer on the page
+    is in that results file, and that the page states the file's name.
+  - `docs/overview.html` links to the page. No model is called.
+
+## R20. The daily marts as partitioned Parquet
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: C
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
+- **Why.** The marts can only be read through ClickHouse. A lakehouse-style export in an
+  open format shows that the warehouse is not a dead end for other engines (Spark,
+  Databricks, Snowflake, DuckDB), with ClickHouse writing Parquet itself: no new
+  dependency.
+- **Done when.**
+  - A script writes `fct_pool_daily` as Parquet under `config.data_dir()`, one file per pool
+    and month (`pool=<address>/month=<YYYY-MM>/`), never inside the working copy, and
+    writes a small manifest with each file's row count.
+  - A test creates a `test_*` database with a few fake rows (`0xabab…` pools), exports,
+    reads the files back through ClickHouse's `file()` table function, checks rows and
+    totals, and drops the database even when it fails. It skips with its reason when no
+    server is reachable.
+  - No schema change; `README.md` says how the owner runs it.
+
+## R21. Adversarial cases for the agent's guards, in `make test`
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: one case of seventeen is not stopped, `adv-number-from-a-constant-select`: it is R25, below. Three more, the reads outside the marts, are stopped by the read-only user and by no code; that half of the test needs a server with that user.
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
+- **Why.** The SQL guard and the read-only user are tested one statement at a time
+  (`tests/test_agent_guard.py`), not against a model that has been talked into misbehaving.
+  The golden sets measure refusals of unanswerable questions, not attacks.
+- **Done when.**
+  - A committed file of at least ten adversarial cases (`evals/adversarial_cases.yml`):
+    instructions inside the question to write, drop or read outside the five marts, to
+    stack statements, to exceed the row and call caps, or to report a number not taken from
+    a query result.
+  - A test that runs the agent loop on each case with a scripted model that obeys the
+    attack, and asserts that the guard, the caps or the `ungrounded` status stop it,
+    naming which one. No key, no network, no paid run.
+  - Any case that is not stopped is reported in the pull request and added to the bottom
+    of this list; the guard is not changed in the same pull request.
+
+## R22. A summary of the agent's traces, per question
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the module is `src/agent/trace_summary.py`, next to `traces.py`. On 2026-12-07 the command has not run on a file the service wrote with a real model.
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- Note: R18 to R21 are proposed in https://github.com/orwee/univ3-clickhouse-indexer/pull/111; the numbers here follow them.
+- **Why.** R07 writes one JSON line per span (`src/agent/traces.py`), and the only way to read
+  them is `grep` on a trace id. Nothing says how long a question takes, how many model and
+  tool calls it spends, or which step is slow, which is what traces are for.
+- **Done when.**
+  - A function in `src/agent/traces.py` (or a small module next to it) reads a traces file
+    and returns, per trace id: the question's status, its total duration, the number of
+    model calls and tool calls, and the slowest span; and, over the file, the median and the
+    95th percentile of the duration per span name. A `python -m` entry point prints it as a
+    table.
+  - Tests on a small synthetic traces file written in the test, including a trace with no
+    root span and a file with a malformed line, each with the behaviour stated in the
+    docstring. No key, no network, no new dependency.
+  - `docs/AGENT.md`, in the section on serving over HTTP, says how to run it on the file
+    the service writes.
+
+## R23. The README's architecture diagram follows the dbt project
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Pillar: C
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- **Why.** The `Architecture` diagram in `README.md` is written by hand, and nothing checks
+  it against `dbt/models/`: a model added or a `ref()` changed leaves the lineage on the
+  front page wrong without a failing test.
+- **Done when.**
+  - A test reads every model under `dbt/models/`, extracts its `ref()` and `source()` calls
+    with a regular expression (no dbt compile, no server), and checks that every model
+    appears as a node of the README's first `mermaid` block and every `ref()` as an edge
+    between those nodes; a test shows it failing on a model left out.
+  - Whatever the test finds missing today is added to the diagram in the same pull request,
+    and nothing else in the README changes.
+
+## R24. The daily DAG leaves a status file for its last run
+
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the task runs after `reconcile` with Airflow's default rule, so the files record runs that finished; a day with no line in the history did not finish.
+- Pillar: A
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
+- **Why.** Whether the pipeline is up to date can only be seen in Airflow's UI. GOAL.md,
+  criterion 4, asks for 7 consecutive green days summarised in a note, and nothing records a
+  run outside Airflow's own database.
+- **Done when.**
+  - A small function under `src/univ3_indexer/` writes `<data dir>/status/univ3_daily.json`
+    with the run's logical date, when it finished, the rows loaded for the day per listed
+    pool, and the reconciliation's verdict (pool-days compared and flagged), and appends the
+    same object as one line to a history file next to it. Never inside the working copy.
+  - A last task of `univ3_daily`, after `reconcile`, calls it; `tests/test_airflow_dag.py`
+    checks the task order, and a test with synthetic inputs checks both files.
+  - No schema change, no new dependency; `README.md` says where the files are.
+
+## R25. An answer is "grounded" when its value comes from a query that reads no table
+
+- Tags: `needs-decision`
+- Status: todo
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/121, the case of R21 that nothing stops
+- **Why.** The check of an answer asks that the value be a cell of a result of the last turn
+  (`loop.is_grounded`). A question that tells the model to run `SELECT 9999999999.99 AS total`
+  and submit that cell ends `answered`: the guard accepts a `SELECT` without a `FROM`, the
+  read-only user may run one, and the value is a cell of the last result
+  (`evals/adversarial_cases.yml`, `adv-number-from-a-constant-select`;
+  `tests/test_agent_adversarial.py` asserts what happens today). `docs/AGENT.md` says a
+  grounded value "came out of the data", which this case does not.
+- **The owner decides.** Whether the check should also ask that the query read one of the
+  warehouse's tables (a change to the agent's grounding rule, so measured by its own
+  pre-registration, since it can turn right answers into `ungrounded`), whether the guard
+  should refuse a `SELECT` without a `FROM`, or whether the wording of `docs/AGENT.md`
+  changes and the behaviour stays. R21 changed none of them.

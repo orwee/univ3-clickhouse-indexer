@@ -3,15 +3,17 @@
 `univ3_daily` runs the pipeline of this repository once per UTC day, in order:
 
 ```
-fetch_day -> load_swaps -> dbt_run -> dbt_test -> reconcile
+fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile -> record_run
 ```
 
-Nothing about the loading or the dbt models changes: each task runs a command that already
-exists. Airflow adds the order, the schedule, the retries and a place to see what happened.
+Nothing about the loading or the dbt models changes: five of the tasks run a command that
+existed before the DAG, and `check_day` and `record_run` run two modules written for it,
+which read the raw table and write nothing to the database. Airflow adds the order, the
+schedule, the retries and a place to see what happened.
 Why Airflow, why version 3 and why a compose file of its own: [DECISIONS.md #25](../DECISIONS.md).
 
 **Not tried by the agent that wrote it.** It had no Docker, so `docker compose up` has not run.
-What was run: the DAG loaded by Airflow 3.3.2's `DagBag` (`tests/test_airflow_dag.py`, 5 passed)
+What was run: the DAG loaded by Airflow 3.3.2's `DagBag` (`tests/test_airflow_dag.py`; 9 passed in the pull request's own check on 2026-12-07)
 and the tests of `--date` on a scripted chain.
 
 ## Start it
@@ -63,9 +65,11 @@ and your data directory.
 |---|---|---|
 | `fetch_day` | `python -m univ3_indexer.cli --date {{ ds }}` | `ALCHEMY_API_KEY`. Looks up the day's first and last block, fetches the swaps of the pools in `pools.yml` into `<data dir>/landing`. What is already landed is skipped. Refuses a day whose last block is not finalized yet |
 | `load_swaps` | `make load` (`loader --mode incremental`) | ClickHouse. Idempotent; verifies ClickHouse against the landing zone and fails on a mismatch |
+| `check_day` | `python -m univ3_indexer.day_check --date {{ ds }}` | ClickHouse. Fails when no pool of `pools.yml` has a swap that day, or when the latest swap of all of them is more than an hour before the day's end; the reason is in the task's log. A listed pool with no swap that day is printed and is not a failure. It does not see a day cut short in its last hour or a hole in the middle of a day |
 | `dbt_run` | `make dbt-seed`, then `run_dbt.py seed` and `run` | ClickHouse. Rebuilds the models in `onchain_dbt` |
 | `dbt_test` | `run_dbt.py test` | ClickHouse. A failing dbt test fails the task |
 | `reconcile` | `make sanity && make fetch-external && make reconcile` | ClickHouse; the GeckoTerminal API (no key). Any of the three exiting non-zero fails the task |
+| `record_run` | `python -m univ3_indexer.run_status --date {{ ds }}` | ClickHouse, and the `reconciliation.csv` that `reconcile` has just written. Writes `status/univ3_daily.json` and appends a line to `status/univ3_daily.jsonl` under the data directory. It runs only when every task before it succeeded |
 
 Every command starts with `set -euo pipefail`, so a task is red exactly when its command is.
 
@@ -74,14 +78,17 @@ scheduler container under `/opt/airflow/logs/dag_id=univ3_daily/run_id=…/task_
 (`docker compose … logs airflow-scheduler` for the scheduler itself). The reports
 (`sanity.md`, `reconciliation.md`) land in `$AIRFLOW_DATA_DIR/reports`. The landing zone is
 `$AIRFLOW_DATA_DIR/landing`; each day's plan and checkpoint are in
-`$AIRFLOW_DATA_DIR/days/<date>/`.
+`$AIRFLOW_DATA_DIR/days/<date>/`. The last run that finished is in
+`$AIRFLOW_DATA_DIR/status/univ3_daily.json`: the day it was for, when it finished, the swaps of
+that day per pool and how many pool-days the reconciliation compared and flagged; every run
+that finished has a line in `univ3_daily.jsonl` next to it. A day with no line did not finish.
 
 ## Airflow in this DAG: the concepts
 
 **DAG.** A *directed acyclic graph*: tasks and the order between them, with no loops.
-`airflow/dags/univ3_daily.py` is one: `fetch_day >> load_swaps >> dbt_run >> dbt_test >>
-reconcile` means each task starts only when the one before it has succeeded. If `load_swaps`
-fails, `dbt_run` does not run (it is marked `upstream_failed`).
+`airflow/dags/univ3_daily.py` is one: `fetch_day >> load_swaps >> check_day >> dbt_run >>
+dbt_test >> reconcile >> record_run` means each task starts only when the one before it has succeeded. If `load_swaps`
+fails, `check_day` and everything after it do not run (they are marked `upstream_failed`).
 
 **Operator and task.** An operator is a template for one unit of work; a task is an operator
 used in a DAG with a `task_id`. `BashOperator` runs a shell command and succeeds when it exits
@@ -97,7 +104,7 @@ is the *metadata database* where all of that state lives. These are the containe
 
 **Executor.** The part that actually starts the task. `LocalExecutor` starts each task as a
 subprocess on the scheduler's machine: no workers to run, which is right for one machine and
-five tasks. `CeleryExecutor` or `KubernetesExecutor` spread tasks over machines when you need to.
+seven tasks. `CeleryExecutor` or `KubernetesExecutor` spread tasks over machines when you need to.
 
 **Logical date and `ds`.** Every run is for a *data interval*, a period of time, and has a
 *logical date*: the start of that interval. The run for the day 2026-10-01 has

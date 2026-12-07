@@ -81,10 +81,10 @@ def test_the_tests_workflow_has_no_secret_and_no_environment():
 def test_the_warehouse_job_runs_the_reader_tests_and_fails_if_they_skip():
     run = "\n".join(step.get("run", "") for step in load(TESTS)["jobs"]["warehouse"]["steps"])
     assert "bash scripts/ci_warehouse.sh" in run
-    for name in ("reader", "tools", "loop", "budget_fit", "guard"):
+    for name in ("reader", "tools", "loop", "budget_fit", "guard", "adversarial"):
         assert f"tests/test_agent_{name}.py" in run
     assert "tests/test_marts_fixture.py" in run and "tests/test_golden.py" in run
-    assert "tests/test_eval_run.py" in run
+    assert "tests/test_eval_run.py" in run and "tests/test_day_check.py" in run
     assert 'if [ "$skipped" != "0" ]' in run and 'if [ "$reader" != "13" ]' in run
 
 

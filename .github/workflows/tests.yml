@@ -157,6 +157,10 @@ jobs:
       #   test_agent_loop.py        the loop and the command line, scripted, on the fixture;
       #   test_agent_budget_fit.py  how many calls fit on the default budget, per model;
       #   test_agent_guard.py       the guard's lists against this server's table functions;
+      #   test_agent_adversarial.py a scripted model that obeys an attack: the read-only
+      #                             user refuses its reads outside the marts;
+      #   test_day_check.py         the day's counts read from a raw table made in a
+      #                             throw-away database (it does not use the fixture);
       #   test_golden.py            every reference query of the golden set returns its
       #                             stored answer, and regenerating gives the same bytes;
       #   test_golden_v2.py         the same for golden set v2;
@@ -167,9 +171,10 @@ jobs:
       #                             the round trip is checked; on the real server the same
       #                             test compares with the warehouse.
       # The other test files that need a server are not run here. They do not use the
-      # marts fixture: they build raw tables of their own in test_* databases (loader,
-      # materialized view, sanity, reconciliation, analysis and the rest), which is the
-      # pipeline the demo job runs end to end. They were not tried on this server.
+      # marts fixture: like test_day_check.py, they build raw tables of their own in test_*
+      # databases (loader, materialized view, sanity, reconciliation, analysis and the
+      # rest), which is the pipeline the demo job runs end to end. Unlike it, they were not
+      # tried on this server.
       - name: The tests that run on the fixture
         env:
           PYTEST_ADDOPTS: "-rs -v"
@@ -181,6 +186,8 @@ jobs:
             tests/test_agent_loop.py \
             tests/test_agent_budget_fit.py \
             tests/test_agent_guard.py \
+            tests/test_agent_adversarial.py \
+            tests/test_day_check.py \
             tests/test_golden.py \
             tests/test_golden_v2.py \
             tests/test_eval_run.py \

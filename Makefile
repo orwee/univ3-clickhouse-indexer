@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 DEMO = docker compose -f docker-compose.demo.yml
 
-.PHONY: help demo up up-reader down airflow-up airflow-down logs ch-client test lint load load-full load-verify sanity reconcile fetch-external fetch-external-hourly mv-setup mv-check analysis eval-fixture eval-ci eval-ci-cases golden golden-v2 dbt-seed dbt-build dbt-test dbt-prove dashboard
+.PHONY: help demo up up-reader down airflow-up airflow-down logs ch-client test lint load load-full load-verify sanity reconcile fetch-external fetch-external-hourly mv-setup mv-check analysis eval-fixture eval-ci eval-ci-cases golden golden-v2 dbt-seed dbt-build dbt-test dbt-prove dashboard agent-page
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -133,6 +133,12 @@ GENERATED_AT ?=
 dashboard: ## build docs/index.html, the published status page (reads ClickHouse read-only)
 	PYTHONPATH=src uv run python scripts/build_dashboard.py \
 		$(if $(GENERATED_AT),--generated-at $(GENERATED_AT),)
+
+# Six questions of one committed results file, as the agent answered them. It reads that file
+# (its `dev` cases only), the files that say what the default agent is, and pools.yml. No
+# ClickHouse, no network, no model.
+agent-page: ## build docs/agent.html from one committed results file of the evaluation
+	PYTHONPATH=src uv run python scripts/build_agent_page.py
 
 reconcile: ## A internal (must be exactly zero) + B external -> reports/reconciliation.{csv,md} + evidence
 	PYTHONPATH=src uv run python -m univ3_indexer.reconcile --threshold $(RECONCILE_THRESHOLD) \

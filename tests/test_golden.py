@@ -9,12 +9,14 @@ value is compared, the other side is the fixture, the reconciliation CSV or a qu
 import csv
 import datetime
 import re
+import uuid
 from collections import Counter
 from decimal import Decimal
 
 import pytest
 
 from evalkit import fixture, golden
+from tests.conftest import OwnDatabases
 from univ3_indexer import clickhouse as ch
 from univ3_indexer import config
 
@@ -444,11 +446,102 @@ def test_every_reference_sql_returns_exactly_the_stored_answer(on_fixture, cases
 
 def test_regenerating_gives_the_same_bytes(clickhouse):
     """The whole generator, in a database of its own: the committed file, byte for byte."""
-    count = "SELECT count() FROM system.databases WHERE name LIKE 'test_%'"
-    before = clickhouse.query(count).result_rows
-    text = golden.generate(clickhouse, TEMPLATES, hand_file())
+    admin = OwnDatabases(clickhouse)
+    text = golden.generate(admin, TEMPLATES, hand_file())
     assert text.encode() == GOLDEN.read_bytes()
-    assert clickhouse.query(count).result_rows == before  # its database is gone again
+    assert len(admin.created) == 1
+    assert admin.still_there() == []  # its database is gone again
+
+
+class AnotherRun:
+    """Passes everything on, and first creates a database of its own.
+
+    It stands for a second `make test` on the same server: its database appears while the
+    generator works, and it is created underneath `OwnDatabases`, which does not see it.
+    """
+
+    def __init__(self, client, database: str):
+        self._client = client
+        self.database = database
+        self.started = False
+
+    def command(self, cmd, *args, **kwargs):
+        if not self.started:
+            self.started = True
+            self._client.command(f"CREATE DATABASE {self.database}")
+        return self._client.command(cmd, *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._client, name)
+
+
+def test_a_database_of_another_run_does_not_fail_the_check(clickhouse):
+    """What failed twice in #92: a `test_*` database that is not this test's own.
+
+    The check used to compare the number of `test_*` databases before and after. The other
+    run's database is in the second count and not in the first, so that comparison fails
+    here whatever the generator does; asking about the generator's own database does not.
+    """
+    other = f"test_{uuid.uuid4().hex[:12]}"
+    admin = OwnDatabases(AnotherRun(clickhouse, other))
+    try:
+        text = golden.generate(admin, TEMPLATES, hand_file())
+        names = {
+            row[0] for row in clickhouse.query("SELECT name FROM system.databases").result_rows
+        }
+        assert other in names  # one more `test_*` database than before, and not ours
+        assert text.encode() == GOLDEN.read_bytes()
+        assert len(admin.created) == 1 and admin.created != [other]
+        assert admin.still_there() == []
+    finally:
+        clickhouse.command(f"DROP DATABASE IF EXISTS {other}")
+
+
+class FakeServer:
+    """Just enough of a client for `OwnDatabases`: it keeps the names of its databases."""
+
+    def __init__(self):
+        self.databases: list[str] = ["default", "system"]
+
+    def command(self, cmd, *args, **kwargs):
+        statement = re.fullmatch(r"(CREATE|DROP) DATABASE (?:IF (?:NOT )?EXISTS )?(\w+)", cmd)
+        if statement and statement.group(1) == "CREATE":
+            self.databases.append(statement.group(2))
+        elif statement and statement.group(2) in self.databases:
+            self.databases.remove(statement.group(2))
+
+    def query(self, sql):
+        like = "LIKE 'test_%'" in sql
+        names = [name for name in self.databases if name.startswith("test_") or not like]
+        rows = [(len(names),)] if "count()" in sql else [(name,) for name in names]
+        return type("Result", (), {"result_rows": rows})()
+
+
+def test_own_databases_asks_about_its_own_and_no_others():
+    """Without a server: the old count against the new question, on the same events."""
+    count = "SELECT count() FROM system.databases WHERE name LIKE 'test_%'"
+    server = FakeServer()
+    admin = OwnDatabases(server)
+    before = server.query(count).result_rows
+
+    admin.command("CREATE DATABASE test_ours")
+    server.command("CREATE DATABASE test_of_another_run")  # not through `admin`
+    assert admin.still_there() == ["test_ours"]
+    admin.command("DROP DATABASE IF EXISTS test_ours")
+
+    assert server.query(count).result_rows != before  # the old check: fails, and we cleaned up
+    assert admin.created == ["test_ours"]
+    assert admin.still_there() == []
+
+
+def test_own_databases_reports_a_database_that_was_left_behind():
+    admin = OwnDatabases(FakeServer())
+    admin.command("CREATE DATABASE IF NOT EXISTS test_kept")
+    admin.command("CREATE DATABASE test_dropped")
+    admin.command("SELECT 1")
+    admin.command("DROP DATABASE test_dropped")
+    assert admin.created == ["test_kept", "test_dropped"]
+    assert admin.still_there() == ["test_kept"]
 
 
 def test_every_label_and_date_answer_of_a_template_is_a_unique_maximum(on_fixture, specs):

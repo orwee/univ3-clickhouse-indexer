@@ -1212,7 +1212,7 @@ html[lang="es"] .hero-title {
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#b-airflow" /></svg></span>
             <b>Orchestrated with Airflow</b>
-            <small>Airflow DAG, 5 tasks, retries and a failure alert.</small>
+            <small>Airflow DAG, 7 tasks, retries and a failure alert.</small>
           </li>
           <li>
             <span class="ico"><svg class="i" aria-hidden="true"><use href="#s-search" /></svg></span>
@@ -1311,14 +1311,16 @@ html[lang="es"] .hero-title {
           <span class="chip">retries=2</span>
           <span class="chip">failure alert</span>
         </div>
-        <ol class="flow" aria-label="Airflow DAG univ3_daily, five tasks in order">
+        <ol class="flow" aria-label="Airflow DAG univ3_daily, seven tasks in order">
           <li><div class="task"><b>fetch_day</b><small>one UTC day of swaps</small></div></li>
           <li><div class="task"><b>load_swaps</b><small>idempotent load</small></div></li>
+          <li><div class="task"><b>check_day</b><small>is the day whole</small></div></li>
           <li><div class="task"><b>dbt_run</b><small>seed and models</small></div></li>
           <li><div class="task"><b>dbt_test</b><small>data tests</small></div></li>
           <li><div class="task"><b>reconcile</b><small>internal and external</small></div></li>
+          <li><div class="task"><b>record_run</b><small>status and history</small></div></li>
         </ol>
-        <p class="note">Airflow DAG, 5 tasks, retries and a failure alert, unit tested.</p>
+        <p class="note">Airflow DAG, 7 tasks, retries and a failure alert, unit tested.</p>
         <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/dags/univ3_daily.py" target="_blank" rel="noopener noreferrer">airflow/dags/univ3_daily.py</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/README.md" target="_blank" rel="noopener noreferrer">airflow/README.md</a></p>
       </div>
 

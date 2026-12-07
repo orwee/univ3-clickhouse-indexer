@@ -80,8 +80,8 @@ fixed questions once, after the owner's approval, and fails on any error, any qu
 asked, more than 3 wrong, or a cost half as much again as the baseline's
 ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)).
 
-**The daily pipeline.** An Airflow DAG, `univ3_daily`, fetches, loads, models, tests and
-reconciles one UTC day at a time ("Orchestration (Airflow)" below). It is opt-in, and it
+**The daily pipeline.** An Airflow DAG, `univ3_daily`, fetches, loads, checks, models, tests
+and reconciles one UTC day at a time, and records the run ("Orchestration (Airflow)" below). It is opt-in, and it
 has not added a day to this data: the tables still end on 2026-09-25.
 
 **Searching the documentation.** For questions about what the data means, a variant gives the
@@ -118,7 +118,10 @@ flowchart TD
     seedgen["scripts/generate_pools_seed.py"]
     seed["dbt/seeds/pools.csv"]
     stg["dbt/models/staging/stg_swaps.sql"]
+    dim["dbt/models/marts/dim_pools.sql"]
     mart["dbt/models/marts/fct_pool_daily.sql"]
+    legs["dbt/models/marts/fct_round_trip_legs.sql"]
+    roundtrips["dbt/models/marts/fct_pool_daily_round_trips.sql"]
     ext["src/univ3_indexer/external.py"]
     exttable["sql/002_external_daily_volume.sql<br/>external_daily_volume"]
     exthourly["sql/004_external_hourly_volume.sql<br/>external_hourly_volume"]
@@ -147,7 +150,12 @@ flowchart TD
     pools --> seedgen --> seed
     raw --> stg
     seed --> stg
+    seed --> dim
     stg --> mart
+    dim --> mart
+    stg --> legs
+    legs --> roundtrips
+    mart --> roundtrips
     ext --> exttable
     ext --> exthourly
     raw --> recompute
@@ -413,8 +421,13 @@ SQL shell; `make down` stops the server and keeps the data in a named volume.
 ### Orchestration (Airflow)
 
 `univ3_daily` is a daily Airflow 3 DAG (LocalExecutor) that runs `fetch_day` (the swaps of one
-UTC day, `cli --date`), `load_swaps`, `dbt_run`, `dbt_test` and `reconcile`, each the command
-its `make` target runs. It is opt-in: `make airflow-up` starts it next to ClickHouse from
+UTC day, `cli --date`), `load_swaps`, `check_day` (stops the run when the day it loaded looks
+cut short, `day_check --date`), `dbt_run`, `dbt_test`, `reconcile` and `record_run`, each a
+command that can also be run by hand. A run that finishes leaves
+`<data dir>/status/univ3_daily.json` (the day, when it finished, the swaps of that day per pool,
+the pool-days the reconciliation compared and flagged) and appends the same object as a line
+to `<data dir>/status/univ3_daily.jsonl`; the data directory is the one `config.data_dir()`
+resolves, outside the working copy. It is opt-in: `make airflow-up` starts it next to ClickHouse from
 `docker-compose.airflow.yml`, `make airflow-down` stops it. It is not in the main
 dependencies. `airflow/README.md` has the steps and explains DAG, operator, scheduler,
 executor, `ds`, retries, catchup and backfill.
@@ -659,7 +672,7 @@ described above, and items 10 to 12 are what those are missing.
    thresholds, alerting on the result, and a second external source with per-swap rows to
    close the [open findings](docs/RECONCILIATION_FINDINGS.md#what-is-still-open).
 7. **Orchestration.** Done in part: a daily Airflow DAG, `univ3_daily`, runs fetch, load,
-   dbt and reconciliation in order, with retries and a backfill by date
+   a check of the day, dbt and reconciliation in order and records each run, with retries and a backfill by date
    ([airflow/README.md](airflow/README.md), [decision 25](DECISIONS.md)). What is missing is
    an orchestrator that knows the data (asset checks, freshness: Dagster or Airflow assets).
    A task that fails its last try posts a comment on the issue "Pipeline alerts"

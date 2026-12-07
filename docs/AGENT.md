@@ -67,6 +67,29 @@ The tests ([`tests/test_agent_service.py`](../tests/test_agent_service.py)) buil
 with a scripted model and canned tools and call it through FastAPI's `TestClient`: no
 server is started, and they need no key and no network.
 
+To read the traces file as a table instead of with `grep`
+([`src/agent/trace_summary.py`](../src/agent/trace_summary.py)):
+
+```sh
+PYTHONPATH=src uv run python -m agent.trace_summary
+```
+
+With no argument it reads `<data dir>/agent/traces.jsonl`, found the way the service finds
+it, so it is the file the service writes when both run as the same user with the same
+`UNIV3_DATA_DIR`; a path as its argument reads that file instead. It reads the file and
+nothing else, so it needs neither the key nor the read-only user, and the service does not
+have to be running. It prints one row per question: how it ended (the `status` of the
+response, `unavailable` when the read-only user did not connect, or `-` when the question
+ended in an exception the service does not handle, which leaves no status), the seconds of
+its `agent.ask` span, how many `llm.complete` spans and how many `tool.*` spans it has, and
+the slowest of them. Then one row per span name, with the median and the 95th percentile of
+its seconds over the whole file. A question whose `agent.ask` span is not in the file,
+because it is still running or its process stopped, is a row that says `no root span`. A
+malformed line is left out and counted, and the count is printed. The tests
+([`tests/test_agent_trace_summary.py`](../tests/test_agent_trace_summary.py)) check it on
+files written by hand and on one the service wrote with a scripted model; on 2026-12-07 it
+has not been run on a file the service wrote with a real model.
+
 ## Asking from GitHub, with no key on any machine
 
 The workflow [`agent`](../.github/workflows/agent.yml) asks one question on GitHub's runner.

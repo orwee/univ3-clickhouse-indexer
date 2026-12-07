@@ -52,6 +52,162 @@ def test_every_node_of_the_diagram_is_a_real_file():
     assert not missing, f"diagram nodes that are not files: {missing}"
 
 
+DBT = REPO_ROOT / "dbt"
+DIAGRAM = re.search(r"```mermaid\n(.*?)```", README, re.DOTALL).group(1)
+ARROW = re.compile(r'\s*--(?:\s*"[^"]*"\s*--)?>\s*')
+
+
+def diagram_nodes(diagram: str) -> dict[str, list[str]]:
+    """Each node id with the lines of its label: `id["first line<br/>second line"]`."""
+    found = re.findall(r'^\s*(\w+)\["([^"]+)"\]\s*$', diagram, re.MULTILINE)
+    return {node: [line.strip() for line in label.split("<br/>")] for node, label in found}
+
+
+def diagram_edges(diagram: str) -> set[tuple[str, str]]:
+    """Every arrow as (from, to). `a --> b --> c` and `a -- "why" --> b` are read too."""
+    edges = set()
+    for line in diagram.splitlines():
+        ids = ARROW.split(line.strip())
+        if len(ids) > 1 and all(re.fullmatch(r"\w+", name) for name in ids):
+            edges.update(zip(ids, ids[1:], strict=False))
+    return edges
+
+
+def dbt_lineage(root=DBT, base=REPO_ROOT) -> dict[str, list[tuple[str, str]]]:
+    """What each model reads, from its `ref()` and `source()` calls, without compiling.
+
+    The key is the model's path from `base`. Each parent is ("file", path) for
+    a model or a seed that `ref()` names, or ("table", name) for a `source()`, whose table
+    dbt does not build. Jinja comments are not read. A `ref()` that names neither a model
+    nor a seed is reported as a file that does not exist, so that the check fails on it.
+    """
+    models = {path.stem: path for path in sorted((root / "models").rglob("*.sql"))}
+    seeds = {path.stem: path for path in sorted((root / "seeds").glob("*.csv"))}
+    lineage = {}
+    for path in models.values():
+        sql = re.sub(r"\{#.*?#\}", "", path.read_text(), flags=re.DOTALL)
+        parents = []
+        # `ref('model')`, and `ref('package', 'model')`, where the model is the second name.
+        for name in re.findall(r"\bref\(\s*(?:['\"]\w+['\"]\s*,\s*)?['\"](\w+)['\"]\s*\)", sql):
+            file = models.get(name) or seeds.get(name) or root / "models" / f"{name}.sql"
+            parents.append(("file", file.relative_to(base).as_posix()))
+        for table in re.findall(r"\bsource\(\s*['\"]\w+['\"]\s*,\s*['\"](\w+)['\"]\s*\)", sql):
+            parents.append(("table", table))
+        lineage[path.relative_to(base).as_posix()] = list(dict.fromkeys(parents))
+    return lineage
+
+
+def missing_from_diagram(diagram: str, lineage: dict[str, list[tuple[str, str]]]) -> list[str]:
+    """What the dbt project has and the diagram does not: models, then what they read.
+
+    A model, a seed or a source table is in the diagram when one line of one node's label is
+    its path, or the table's name. A `ref()` or a `source()` is in the diagram when an arrow
+    goes from the parent's node to the model's node.
+    """
+    nodes = diagram_nodes(diagram)
+    edges = diagram_edges(diagram)
+
+    def node_of(line: str) -> str | None:
+        return next((node for node, lines in nodes.items() if line in lines), None)
+
+    missing = []
+    for model, parents in lineage.items():
+        if node_of(model) is None:
+            missing.append(f"no node for {model}")
+            continue
+        for _kind, parent in parents:
+            if node_of(parent) is None:
+                missing.append(f"no node for {parent}, which {model} reads")
+            elif (node_of(parent), node_of(model)) not in edges:
+                missing.append(f"no arrow from {parent} to {model}")
+    return missing
+
+
+def not_in_the_models(diagram: str, lineage: dict[str, list[tuple[str, str]]]) -> list[str]:
+    """The other direction: arrows into a model's node from something the model does not read."""
+    nodes = diagram_nodes(diagram)
+
+    def node_of(line: str) -> str | None:
+        return next((node for node, lines in nodes.items() if line in lines), None)
+
+    model_of = {node_of(model): model for model in lineage}
+    stale = []
+    for start, end in sorted(diagram_edges(diagram)):
+        if end in model_of:
+            read = {node_of(parent) for _kind, parent in lineage[model_of[end]]}
+            if start not in read:
+                stale.append(f"an arrow from {start} to {model_of[end]}, which does not read it")
+    return stale
+
+
+def test_the_diagram_has_every_dbt_model_and_every_ref_and_source():
+    """ROADMAP R23: a model added, or a `ref()` changed, fails here until the diagram follows."""
+    lineage = dbt_lineage()
+    assert len(lineage) >= 6 and any(parents for parents in lineage.values())
+    assert missing_from_diagram(DIAGRAM, lineage) == []
+
+
+def test_the_diagram_has_no_arrow_into_a_model_from_something_it_does_not_read():
+    """A `ref()` or a `source()` taken out of a model fails here until its arrow goes too."""
+    lineage = dbt_lineage()
+    assert not_in_the_models(DIAGRAM, lineage) == []
+
+    model = "dbt/models/marts/fct_round_trip_legs.sql"
+    assert lineage[model] == [("file", "dbt/models/staging/stg_swaps.sql")]
+    node = next(n for n, lines in diagram_nodes(DIAGRAM).items() if model in lines)
+    assert not_in_the_models(DIAGRAM, {**lineage, model: []}) == [
+        f"an arrow from stg to {model}, which does not read it"
+    ]
+    assert not_in_the_models(DIAGRAM + f"\n    reader --> {node}\n", lineage) == [
+        f"an arrow from reader to {model}, which does not read it"
+    ]
+
+
+def test_a_model_or_a_ref_left_out_of_the_diagram_is_reported():
+    lineage = dbt_lineage()
+    model = "dbt/models/marts/fct_round_trip_legs.sql"
+    node = next(n for n, lines in diagram_nodes(DIAGRAM).items() if model in lines)
+
+    without_node = re.sub(rf"^\s*{node}\[.*\n", "", DIAGRAM, flags=re.MULTILINE)
+    assert f"no node for {model}" in missing_from_diagram(without_node, lineage)
+
+    without_arrows = "\n".join(
+        line for line in DIAGRAM.splitlines() if not re.search(rf"--> {node}$", line)
+    )
+    assert missing_from_diagram(without_arrows, lineage) == [
+        f"no arrow from dbt/models/staging/stg_swaps.sql to {model}"
+    ]
+
+    added = dict(lineage)
+    added["dbt/models/marts/fct_new.sql"] = [("file", model), ("table", "raw_swaps")]
+    assert missing_from_diagram(DIAGRAM, added) == ["no node for dbt/models/marts/fct_new.sql"]
+
+
+def test_the_arrows_of_the_diagram_are_read_in_their_three_forms():
+    text = 'a --> b\n    b -- "why, exactly" --> c\n    c --> d --> e\n    f["x.sql<br/>y"]'
+    assert diagram_edges(text) == {("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")}
+    assert diagram_nodes(text) == {"f": ["x.sql", "y"]}
+
+
+def test_the_lineage_is_read_from_the_models(tmp_path):
+    (tmp_path / "models" / "marts").mkdir(parents=True)
+    (tmp_path / "seeds").mkdir()
+    (tmp_path / "seeds" / "pools.csv").write_text("a\n")
+    (tmp_path / "models" / "stg.sql").write_text(
+        "{# not read: {{ ref('ghost') }} #}\n"
+        "select * from {{ source('raw', 'raw_swaps') }} join {{ ref(\"pools\") }} using (a)\n"
+    )
+    (tmp_path / "models" / "marts" / "fct.sql").write_text(
+        "select * from {{ ref('stg') }} union all select * from {{ ref( 'stg' ) }}\n"
+        "union all select * from {{ ref('gone') }}\n"
+        "union all select * from {{ ref('some_package', 'stg') }}\n"
+    )
+    assert dbt_lineage(tmp_path, tmp_path) == {
+        "models/marts/fct.sql": [("file", "models/stg.sql"), ("file", "models/gone.sql")],
+        "models/stg.sql": [("file", "seeds/pools.csv"), ("table", "raw_swaps")],
+    }
+
+
 def test_every_make_target_mentioned_exists():
     makefile = (REPO_ROOT / "Makefile").read_text()
     targets = set(re.findall(r"^([a-z][a-z-]*):", makefile, re.MULTILINE))
