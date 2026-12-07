@@ -118,7 +118,10 @@ flowchart TD
     seedgen["scripts/generate_pools_seed.py"]
     seed["dbt/seeds/pools.csv"]
     stg["dbt/models/staging/stg_swaps.sql"]
+    dim["dbt/models/marts/dim_pools.sql"]
     mart["dbt/models/marts/fct_pool_daily.sql"]
+    legs["dbt/models/marts/fct_round_trip_legs.sql"]
+    roundtrips["dbt/models/marts/fct_pool_daily_round_trips.sql"]
     ext["src/univ3_indexer/external.py"]
     exttable["sql/002_external_daily_volume.sql<br/>external_daily_volume"]
     exthourly["sql/004_external_hourly_volume.sql<br/>external_hourly_volume"]
@@ -147,7 +150,12 @@ flowchart TD
     pools --> seedgen --> seed
     raw --> stg
     seed --> stg
+    seed --> dim
     stg --> mart
+    dim --> mart
+    stg --> legs
+    legs --> roundtrips
+    mart --> roundtrips
     ext --> exttable
     ext --> exthourly
     raw --> recompute
