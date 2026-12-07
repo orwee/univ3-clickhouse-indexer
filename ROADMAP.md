@@ -227,8 +227,8 @@ bottom.
 
 ## R11. A golden-set test that counts every `test_*` database on the server
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
 - Added by: #96, from the report of #92
 - **Why.** #92 reports that `tests/test_golden*.py::test_regenerating_gives_the_same_bytes`
   failed twice while another session ran `make test` on the same server: the test counts
@@ -325,8 +325,8 @@ bottom.
 
 ## R17. R03 and R14 say what happened to #100
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
 - Pillar: D
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/109
 - **Why.** R03's status still says it waits for runs on #100, and R14 waits for R03's result
