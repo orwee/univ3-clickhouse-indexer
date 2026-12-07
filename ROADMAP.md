@@ -370,8 +370,13 @@ bottom.
 
 ## R19. A page where anyone can read the agent answering
 
-- Tags: `proposed`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the file is `evals/results/2026-10-20_baseline_39403472270.json`, the first of the three complete baseline runs on v2 that `docs/EVALS.md` lists; it is one constant in `scripts/build_agent_page.py`, and the page says on each build whether the file was asked with today's default.
+- Note: for the owner to confirm: three of the six cards show a pool's address, copied from the agent's SQL or refusal as the results file has it. The build stops on any address that is not a pool of `pools.yml`. The other choice is to leave out records that show one.
 - Pillar: B
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
 - **Why.** A reader who does not run code cannot see the agent do anything: the overview

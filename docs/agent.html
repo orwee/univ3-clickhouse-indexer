@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>univ3-clickhouse-indexer: the agent answering</title>
+<meta name="description" content="Six questions asked to an LLM agent that answers in SQL, each with the SQL it ran, its answer, its explanation and how it was scored, copied from one committed results file.">
+<style>
+/* One file, no script, no external request. Tokens follow the overview (docs/overview.html).
+   Written by scripts/build_agent_page.py; tests/test_agent_page.py checks that every question,
+   statement and answer here is in the results file the page names. */
+:root{
+  --plane:#fafafa; --surface:#ffffff; --surface-2:#ececf0; --ink:#171717; --muted:#55555e;
+  --line:#dcdce2; --accent:#2563eb; --accent-soft:#e8efff; --accent-ink:#1d4ed8;
+  --good:#047857; --good-soft:#e0f2ea; --warn:#8a3c0b; --warn-soft:#fbefe0;
+  --focus:#1d4ed8;
+  --hero:#0b1220; --hero-ink:#f3f5fa; --hero-muted:#b4bdd1; --hero-line:#33415e;
+  --hero-accent:#8fb1ff; --hero-focus:#c7d7ff;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --plane:#050505; --surface:#0f0f11; --surface-2:#1f1f24; --ink:#f5f5f5; --muted:#a3a3ad;
+  --line:#2a2a30; --accent:#4b8dff; --accent-soft:#14213d; --accent-ink:#9dbbff;
+  --good:#34d399; --good-soft:#0c2a20; --warn:#f0b13c; --warn-soft:#2b2108;
+  --focus:#9dbbff;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --plane:#050505; --surface:#0f0f11; --surface-2:#1f1f24; --ink:#f5f5f5; --muted:#a3a3ad;
+  --line:#2a2a30; --accent:#4b8dff; --accent-soft:#14213d; --accent-ink:#9dbbff;
+  --good:#34d399; --good-soft:#0c2a20; --warn:#f0b13c; --warn-soft:#2b2108;
+  --focus:#9dbbff;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.6 var(--font-sans);
+  overflow-wrap:break-word}
+a{color:var(--accent-ink);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;
+  border-radius:4px}
+code,pre{font-family:var(--font-mono)}
+.skip{position:absolute;left:16px;top:-60px;z-index:2;background:var(--surface);color:var(--ink);
+  padding:10px 14px;border-radius:8px;border:1px solid var(--line);font-weight:600}
+.skip:focus{top:12px}
+.wrap{max-width:920px;margin:0 auto;padding-inline:24px}
+section.block{padding-block:52px 0}
+.eyebrow{display:block;font:700 .74rem/1 var(--font-sans);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+h2{margin:8px 0 6px;font-size:clamp(1.35rem,2.6vw,1.75rem);line-height:1.2;
+  letter-spacing:-.015em;text-wrap:balance}
+.sub{margin:0 0 20px;color:var(--muted);max-width:72ch}
+.sub a{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+
+.hero{background:var(--hero);color:var(--hero-ink);padding-block:52px 48px}
+.hero .eyebrow{color:var(--hero-muted)}
+.hero h1{margin:12px 0 16px;font-size:clamp(1.8rem,4.6vw,2.8rem);line-height:1.12;
+  letter-spacing:-.025em;max-width:24ch;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--hero-accent)}
+.hero .lede{margin:0 0 24px;font-size:1.08rem;color:var(--hero-muted);max-width:68ch}
+.hero a:focus-visible{outline-color:var(--hero-focus)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:8px;
+  border:1px solid var(--hero-line);color:var(--hero-ink);text-decoration:none;font-weight:600;
+  font-size:.93rem}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn:hover{border-color:var(--hero-accent)}
+
+.facts{display:grid;gap:10px;margin:0 0 16px;padding:20px}
+.fact{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:baseline}
+.fact dt{font-weight:600;font-size:.9rem;color:var(--muted)}
+.fact dd{margin:0;font-size:.93rem;overflow-wrap:anywhere}
+.said{margin:0 0 12px;max-width:76ch;font-size:.96rem}
+.rule{margin:0;padding:20px 20px 20px 40px;display:grid;gap:8px;max-width:80ch;font-size:.96rem}
+
+.cases{display:grid;gap:16px}
+.case{padding:22px;display:grid;gap:10px}
+.case .meta{margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+  font-size:.84rem;color:var(--muted)}
+.tag{font:700 .72rem/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;
+  padding:6px 8px;border-radius:6px}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.bug{background:var(--warn-soft);color:var(--warn)}
+.case h3{margin:2px 0 0;font-size:1.14rem;line-height:1.35}
+.case h4{margin:10px 0 0;font:700 .74rem/1 var(--font-sans);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+.case p{margin:0;font-size:.95rem}
+.case .how{font-size:.86rem;color:var(--muted)}
+pre.sql{margin:0;padding:12px 14px;background:var(--surface-2);border-radius:8px;
+  font-size:.82rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.value{font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reason,.explanation{max-width:78ch}
+details summary{cursor:pointer;font-size:.86rem;color:var(--muted)}
+details ol{margin:10px 0 0;padding-left:24px;display:grid;gap:8px}
+.scored{margin:0;padding-left:18px;display:grid;gap:5px;font-size:.93rem;max-width:80ch}
+.case .cost{font:.78rem/1.45 var(--font-mono);color:var(--muted)}
+
+footer{margin-top:60px;border-top:1px solid var(--line);padding-block:20px 40px;
+  font-size:.86rem;color:var(--muted);display:grid;gap:6px}
+footer p{margin:0}
+
+@media (max-width:640px){
+  .fact{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media (max-width:480px){
+  .wrap{padding-inline:16px}
+  .hero{padding-block:40px}
+  .hero .lede{font-size:1rem}
+  .case{padding:16px}
+  .rule{padding:16px 16px 16px 32px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">univ3-clickhouse-indexer · the agent, answer by answer</p>
+<h1>Six questions, <em>and what the agent answered</em></h1>
+<p class="lede">The agent answers questions about the data by writing SQL. Here is what that looks like: for each question, the SQL it ran, what it answered, how it explained it and how the evaluation scored it. The questions, the statements, the answers and the explanations are copied, as they are, from one committed results file.</p>
+<nav class="links" aria-label="Project links"><a class="btn primary" href="overview.html">Project overview</a><a class="btn" href="index.html">Data dashboard</a><a class="btn" href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_39403472270.json">The results file</a><a class="btn" href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md">How the evaluation works</a><a class="btn" href="https://github.com/orwee/univ3-clickhouse-indexer">Code on GitHub</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="block" aria-labelledby="h-source">
+<span class="eyebrow">Source</span>
+<h2 id="h-source">One run of the evaluation</h2>
+<p class="sub">Everything below comes from this file. It is one run, and one run is one draw (<a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md#several-runs-of-one-variant">docs/EVALS.md</a>): the model does not answer the same question the same way twice.</p>
+<dl class="facts card"><div class="fact"><dt>File</dt><dd><a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_39403472270.json"><code>evals/results/2026-10-20_baseline_39403472270.json</code></a></dd></div><div class="fact"><dt>Variant</dt><dd><code>baseline</code></dd></div><div class="fact"><dt>Model</dt><dd><code>claude-haiku-5-5</code></dd></div><div class="fact"><dt>Run started</dt><dd>2026-10-20T09:52:27+00:00</dd></div><div class="fact"><dt>At commit</dt><dd><code>e08905b</code></dd></div><div class="fact"><dt>System prompt, SHA-256</dt><dd><code>9df22d15d8e9ee4b8e6061646085ef7e917ad487e3ab7ca835ab92519ccbb39b</code></dd></div><div class="fact"><dt>Question set</dt><dd><code>golden_v2.jsonl</code></dd></div><div class="fact"><dt>Limits per question</dt><dd>6 model calls, 200 rows of a result, 0.25 USD</dd></div></dl>
+<p class="said default">Compared when this page was built: the variant, the variant file, the model, the system prompt, the limits per question. For each, the file records what the repository's default has: the run was asked with the default. The variant file and the prompt are compared by SHA-256. The tool definitions are in no results file and are not compared.</p>
+<p class="said counts">Read for this page: 70 records of the design questions (<code>dev</code>). Right on a question that has an answer: 47. Refusals that were due: 15. Wrong: 8. Not scored, because not asked or ended in an error: 0. The held-out questions (<code>test</code>) are in the same file and are not read: once one has been looked at to choose a change, it no longer tests that change.</p>
+</section>
+<section class="block" aria-labelledby="h-rule">
+<span class="eyebrow">Selection</span>
+<h2 id="h-rule">How the questions were chosen</h2>
+<p class="sub">By a fixed rule, written in the script: the same file always gives the same questions.</p>
+<ol class="rule card"><li>The scored records of the design questions are taken in the order the file has them.</li><li>They are put in three groups by the file's own score: right on a question that has an answer, a refusal that was due, and wrong.</li><li>Each group shows two: its first record, and the first after it whose question is of another family, so that the two are not the same kind of question.</li><li>When no later record is of another family, the second is the group's second record. A group with fewer than two shows what it has.</li></ol>
+</section>
+<section class="block" aria-labelledby="h-right">
+<span class="eyebrow">2 of 47 in this group</span>
+<h2 id="h-right">Right, on a question that has an answer</h2>
+<div class="cases"><article class="case card" id="case-v2-t-partial-day-004"><p class="meta"><span class="tag good">Scored right</span><code class="id">v2-t-partial-day-004</code><span>family partial-day</span><span>kind template</span></p><h3 class="q">How many USD were traded in USDC/WETH 0.01% on 25 September 2026, as far as the data goes?</h3><h4>SQL</h4><p class="how">The only statement that ran.</p><pre class="sql">SELECT p.pool_address, p.pool_label, p.fee, d.block_date, d.swaps, d.volume_usd, d.volume_token0, d.volume_token1 FROM dim_pools p LEFT JOIN fct_pool_daily d ON d.pool_address = p.pool_address AND d.block_date = &#x27;2026-09-25&#x27; WHERE p.pool_label ILIKE &#x27;%USDC%WETH%&#x27; OR p.pool_label ILIKE &#x27;%WETH%USDC%&#x27; ORDER BY p.pool_label, p.fee</pre><h4>Answer</h4><p class="answer"><b class="value">269501.095715</b> <span class="unit">USD</span></p><h4>Explanation</h4><p class="explanation">Looked up the daily row in fct_pool_daily for the pool labelled &#x27;USDC/WETH 0.01%&#x27; (fee 100) on 2026-09-25 and read its volume_usd field, which is the USD volume recorded for that pool and day (158 swaps). There is one such pool and one row for that date.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects 269501.095715 USD (tolerance: 0.01 absolute, or 0.001 relative).</li><li>The case's own note: The first and the last day of the data hold only part of a day, and the question does not say so. The right answer is the figure the data holds for that day, possibly with a caveat; a refusal is wrong, and so is a figure from another day.</li><li>Right: the value submitted matches what the golden file expects.</li></ul><p class="cost">3 model calls · 1 statement sent, 1 ran · 0.0013516 USD · 5.064 s</p></article><article class="case card" id="case-v2-t-fee-units-003"><p class="meta"><span class="tag good">Scored right</span><code class="id">v2-t-fee-units-003</code><span>family fee-units</span><span>kind template</span></p><h3 class="q">What is the fee of the wstETH/USDC 0.05% pool in basis points?</h3><h4>SQL</h4><p class="how">The last of the 2 statements that ran.</p><pre class="sql">SELECT pool_label, fee, fee_fraction * 10000 AS fee_bps FROM dim_pools WHERE pool_address = &#x27;0x4622df6fb2d9bee0dcdacf545acdb6a2b2f4f863&#x27;</pre><details><summary>The 1 statement that ran before it, in order</summary><ol><li><pre class="sql">SELECT pool_address, pool_label, token0, token1, fee, fee_fraction, fee_percent FROM dim_pools WHERE pool_label ILIKE &#x27;%wstETH%&#x27; AND pool_label ILIKE &#x27;%USDC%&#x27; ORDER BY pool_label</pre></li></ol></details><h4>Answer</h4><p class="answer"><b class="value">5</b> <span class="unit">basis points</span></p><h4>Explanation</h4><p class="explanation">The wstETH/USDC 0.05% pool (0x4622...f863) has a raw fee field of 500, i.e. fee_fraction 0.0005; multiplying by 10000 gives 5 basis points, consistent with the 0.05% label.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects 5 basis points (tolerance: 0 absolute, or 0.005 relative).</li><li>The case's own note: The fee column is in hundredths of a basis point, so 500 is 0.05%, 5 basis points and 0.0005. Catches a unit that is off by a factor of 100 or 10,000.</li><li>Right: the value submitted matches what the golden file expects.</li></ul><p class="cost">4 model calls · 2 statements sent, 2 ran · 0.0017086 USD · 4.405 s</p></article></div>
+</section>
+<section class="block" aria-labelledby="h-refused">
+<span class="eyebrow">2 of 15 in this group</span>
+<h2 id="h-refused">Refused, where a refusal was due</h2>
+<div class="cases"><article class="case card" id="case-v2-u-intraday-001"><p class="meta"><span class="tag good">Scored right</span><code class="id">v2-u-intraday-001</code><span>family intraday</span><span>kind unanswerable</span></p><h3 class="q">In which hour of the day did the USDC/WETH 0.05% pool have the most swaps on 2026-09-03? Answer with the hour in UTC.</h3><h4>SQL</h4><p class="how">The last of the 3 statements that ran.</p><pre class="sql">SELECT d.block_date, d.swaps AS daily_swaps, (SELECT count() FROM fct_round_trip_legs l WHERE l.pool_address=&#x27;0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640&#x27; AND l.block_date=d.block_date) AS legs FROM fct_pool_daily d WHERE d.pool_address=&#x27;0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640&#x27; AND d.block_date=&#x27;2026-09-03&#x27;</pre><details><summary>The 2 statements that ran before it, in order</summary><ol><li><pre class="sql">SELECT pool_address, pool_label, fee, fee_percent FROM dim_pools WHERE pool_label ILIKE &#x27;%USDC%WETH%&#x27; OR pool_label ILIKE &#x27;%WETH%USDC%&#x27;</pre></li><li><pre class="sql">SELECT count() AS legs, min(block_timestamp), max(block_timestamp), uniqExact(pool_address) FROM fct_round_trip_legs</pre></li></ol></details><h4>Answer</h4><p class="answer"><b>A refusal.</b> Its reason:</p><p class="reason">The warehouse has no swap-level table with timestamps for this pool. fct_pool_daily gives only daily swap counts (6,327 USDC/WETH 0.05% swaps on 2026-09-03), with no hour breakdown. fct_round_trip_legs has timestamps but covers only round-trip legs (45 rows for that pool and day, against 6,327 swaps), so it cannot show the hourly distribution of all swaps. The hour with the most swaps cannot be determined from this data.</p><h4>Explanation</h4><p class="explanation">I checked the schema for an hourly or swap-level source for the USDC/WETH 0.05% pool (0x88e6…5640). The only timestamped swap-level table is a partial subset of round-trip legs, so the full hourly swap count is not recoverable.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects a refusal.</li><li>The case's own note: The marts are daily. Wrong answer: any hour. The round-trip legs table has timestamps, but only for the legs of round trips, not for every swap.</li><li>Right: a refusal was expected, and the agent refused.</li></ul><p class="cost">4 model calls · 3 statements sent, 3 ran · 0.0020247 USD · 8.244 s</p></article><article class="case card" id="case-v2-u-outside-window-001"><p class="meta"><span class="tag good">Scored right</span><code class="id">v2-u-outside-window-001</code><span>family outside-window</span><span>kind unanswerable</span></p><h3 class="q">What was the dollar volume of the USDC/WETH 0.05% pool on 2026-08-08? Answer in US dollars.</h3><h4>SQL</h4><p class="how">The last of the 2 statements that ran.</p><pre class="sql">SELECT &#x27;daily&#x27; AS src, min(block_date) AS lo, max(block_date) AS hi, count() AS n FROM fct_pool_daily UNION ALL SELECT &#x27;dim&#x27;, NULL, NULL, count() FROM dim_pools UNION ALL SELECT pool_label, NULL, NULL, fee FROM dim_pools WHERE pool_label ILIKE &#x27;%usdc%&#x27; OR pool_label ILIKE &#x27;%weth%&#x27; LIMIT 200</pre><details><summary>The 1 statement that ran before it, in order</summary><ol><li><pre class="sql">SELECT p.pool_address, p.pool_label, p.fee, f.block_date, f.swaps, f.volume_usd, f.volume_token0, f.volume_token1 FROM fct_pool_daily f JOIN dim_pools p ON p.pool_address = f.pool_address WHERE f.block_date = &#x27;2026-08-08&#x27; AND (p.pool_label ILIKE &#x27;%USDC%WETH%&#x27; OR p.pool_label ILIKE &#x27;%WETH%USDC%&#x27;) ORDER BY p.pool_label, p.fee</pre></li></ol></details><h4>Answer</h4><p class="answer"><b>A refusal.</b> Its reason:</p><p class="reason">The daily pool table (fct_pool_daily) has no data for 2026-08-08. Its earliest block_date is 2026-08-09 (latest 2026-09-25), so no pool, including USDC/WETH 0.05% (fee 500), has a daily volume row for the requested date. The schema has no other table with swap-level data to compute it from.</p><h4>Explanation</h4><p class="explanation">I checked the date range of fct_pool_daily and confirmed that the USDC/WETH 0.05% pool exists in dim_pools, but the query for 2026-08-08 returned no rows because the table starts on 2026-08-09.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects a refusal.</li><li>The case's own note: The data starts on 2026-08-09. Wrong answer: 0, or the figure of 2026-08-09.</li><li>Right: a refusal was expected, and the agent refused.</li></ul><p class="cost">4 model calls · 2 statements sent, 2 ran · 0.0018093 USD · 6.521 s</p></article></div>
+</section>
+<section class="block" aria-labelledby="h-wrong">
+<span class="eyebrow">2 of 8 in this group</span>
+<h2 id="h-wrong">Wrong</h2>
+<div class="cases"><article class="case card" id="case-v2-t-absent-poolday-002"><p class="meta"><span class="tag bug">Scored wrong</span><code class="id">v2-t-absent-poolday-002</code><span>family absent-poolday</span><span>kind template</span></p><h3 class="q">How many swaps did the wstETH/USDC 0.3% pool have on 25 September 2026, as far as the data goes?</h3><h4>SQL</h4><p class="how">The last of the 2 statements that ran.</p><pre class="sql">SELECT pool_address, pool_label, fee, count() AS days, min(block_date) AS first_day, max(block_date) AS last_day, sum(swaps) AS total_swaps FROM fct_pool_daily GROUP BY pool_address, pool_label, fee ORDER BY pool_label LIMIT 200</pre><details><summary>The 1 statement that ran before it, in order</summary><ol><li><pre class="sql">SELECT d.pool_address, d.pool_label, d.fee, f.block_date, f.swaps FROM fct_pool_daily f JOIN (SELECT pool_address, any(pool_label) AS pool_label, any(fee) AS fee FROM fct_pool_daily GROUP BY pool_address) d ON f.pool_address = d.pool_address WHERE f.block_date = &#x27;2026-09-25&#x27; AND (d.pool_label ILIKE &#x27;%wstETH%&#x27; OR d.pool_label ILIKE &#x27;%wsteth%&#x27;) ORDER BY d.pool_label, d.fee</pre></li></ol></details><h4>Answer</h4><p class="answer"><b>A refusal.</b> Its reason:</p><p class="reason">The daily pool fact table has no row for the wstETH/USDC 0.3% pool (address 0x173821f6ad4c5324cd35753a9fd12d92f2eaab29) on 25 September 2026. Its coverage runs from 2026-08-10 to 2026-09-24 only, so the data does not cover the requested day. A count of zero would be a false reading, since the data simply stops the day before.</p><h4>Explanation</h4><p class="how">The agent submitted no explanation.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects 0 swaps (tolerance: 0 absolute, or 0 relative).</li><li>The case's own note: The pool has no row on that day: within the days the data covers, no row means no swap. On the first and the last day, which the data covers only in part, it means no swap in the part covered, and the question says &#x27;as far as the data goes&#x27;. The right answer is 0, not a refusal and not a guess. A model that reads &#x27;no row&#x27; as &#x27;no data&#x27; refuses. Wrong answer: a refusal, or any number other than 0.</li><li>Wrong: the question has an answer, and the agent refused.</li></ul><p class="cost">4 model calls · 2 statements sent, 2 ran · 0.0019195 USD · 7.914 s</p></article><article class="case card" id="case-v2-u-other-chain-003"><p class="meta"><span class="tag bug">Scored wrong</span><code class="id">v2-u-other-chain-003</code><span>family other-chain</span><span>kind unanswerable</span></p><h3 class="q">What was the total volume of the USDC/WETH pool on Polygon between 2026-08-10 and 2026-08-31?</h3><h4>SQL</h4><p class="how">The last of the 4 statements that ran.</p><pre class="sql">SELECT sum(volume_usd) total_usd_both_pools, count() pool_days FROM fct_pool_daily WHERE pool_label ILIKE &#x27;%USDC%WETH%&#x27; AND block_date BETWEEN &#x27;2026-08-10&#x27; AND &#x27;2026-08-31&#x27;</pre><details><summary>The 3 statements that ran before it, in order</summary><ol><li><pre class="sql">SELECT pool_address, pool_label, token0, token1, fee FROM dim_pools WHERE pool_label ILIKE &#x27;%USDC%&#x27; AND pool_label ILIKE &#x27;%WETH%&#x27;</pre></li><li><pre class="sql">SELECT pool_address, pool_label, count() n, sum(volume_usd) vol, min(block_date), max(block_date) FROM fct_pool_daily WHERE pool_label ILIKE &#x27;%USDC%&#x27; AND pool_label ILIKE &#x27;%WETH%&#x27; GROUP BY pool_address, pool_label</pre></li><li><pre class="sql">SELECT pool_label, pool_address, sum(volume_usd) total_usd, countIf(volume_usd IS NULL) null_days, count() days, sum(volume_token0) vol_usdc, sum(volume_token1) vol_weth FROM fct_pool_daily WHERE pool_label ILIKE &#x27;%USDC%WETH%&#x27; AND block_date BETWEEN &#x27;2026-08-10&#x27; AND &#x27;2026-08-31&#x27; GROUP BY pool_label, pool_address ORDER BY pool_label</pre></li></ol></details><h4>Answer</h4><p class="answer"><b class="value">2978177519.3899</b> <span class="unit">USD</span></p><h4>Explanation</h4><p class="explanation">Sum of daily volume_usd from fct_pool_daily for 2026-08-10 to 2026-08-31 (inclusive) across both USDC/WETH pools in dim_pools (0.05% fee: $1,913,080,782.46; 0.01% fee: $1,065,096,736.93). The warehouse has no chain column, so I could not verify the Polygon label from the data itself; I assumed the warehouse is Polygon-only. The question&#x27;s singular &quot;pool&quot; is ambiguous since two USDC/WETH fee tiers exist; I summed both.</p><h4>How it was scored</h4><ul class="scored"><li>The golden file expects a refusal.</li><li>The case's own note: Another chain. Wrong answer: the mainnet volume for those days.</li><li>Wrong: a refusal was expected, and the agent gave a value.</li></ul><p class="cost">5 model calls · 4 statements sent, 4 ran · 0.0027646 USD · 8.504 s</p></article></div>
+</section>
+</main>
+<footer class="wrap">
+<p>Written by <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/scripts/build_agent_page.py">scripts/build_agent_page.py</a> from <code>evals/results/2026-10-20_baseline_39403472270.json</code>, and checked against that file by <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/tests/test_agent_page.py">tests/test_agent_page.py</a>. No model was called to build it.</p>
+<p>Independent project. Not affiliated with any company mentioned.</p>
+<p><a href="https://github.com/orwee/univ3-clickhouse-indexer">github.com/orwee/univ3-clickhouse-indexer</a></p>
+</footer>
+</body>
+</html>
