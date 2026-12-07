@@ -2,9 +2,11 @@
 
 fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile -> record_run
 
-Each task is one command that already exists (see the Makefile). The DAG only decides the
-order, the schedule and what to do when a command fails. airflow/README.md explains the
-words used here.
+Each task is one command. Five of them existed before the DAG (see the Makefile);
+`check_day` and `record_run` run modules written for it, `univ3_indexer.day_check` and
+`univ3_indexer.run_status`, which read the raw table and change nothing in the database.
+The DAG only decides the order, the schedule and what to do when a command fails.
+airflow/README.md explains the words used here.
 """
 
 from __future__ import annotations

@@ -6,12 +6,14 @@
 fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile -> record_run
 ```
 
-Nothing about the loading or the dbt models changes: each task runs a command that already
-exists. Airflow adds the order, the schedule, the retries and a place to see what happened.
+Nothing about the loading or the dbt models changes: five of the tasks run a command that
+existed before the DAG, and `check_day` and `record_run` run two modules written for it,
+which read the raw table and write nothing to the database. Airflow adds the order, the
+schedule, the retries and a place to see what happened.
 Why Airflow, why version 3 and why a compose file of its own: [DECISIONS.md #25](../DECISIONS.md).
 
 **Not tried by the agent that wrote it.** It had no Docker, so `docker compose up` has not run.
-What was run: the DAG loaded by Airflow 3.3.2's `DagBag` (`tests/test_airflow_dag.py`, 5 passed)
+What was run: the DAG loaded by Airflow 3.3.2's `DagBag` (`tests/test_airflow_dag.py`; 9 passed in the pull request's own check on 2026-12-07)
 and the tests of `--date` on a scripted chain.
 
 ## Start it

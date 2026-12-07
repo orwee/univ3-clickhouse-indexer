@@ -80,8 +80,8 @@ fixed questions once, after the owner's approval, and fails on any error, any qu
 asked, more than 3 wrong, or a cost half as much again as the baseline's
 ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)).
 
-**The daily pipeline.** An Airflow DAG, `univ3_daily`, fetches, loads, models, tests and
-reconciles one UTC day at a time ("Orchestration (Airflow)" below). It is opt-in, and it
+**The daily pipeline.** An Airflow DAG, `univ3_daily`, fetches, loads, checks, models, tests
+and reconciles one UTC day at a time, and records the run ("Orchestration (Airflow)" below). It is opt-in, and it
 has not added a day to this data: the tables still end on 2026-09-25.
 
 **Searching the documentation.** For questions about what the data means, a variant gives the
@@ -672,7 +672,7 @@ described above, and items 10 to 12 are what those are missing.
    thresholds, alerting on the result, and a second external source with per-swap rows to
    close the [open findings](docs/RECONCILIATION_FINDINGS.md#what-is-still-open).
 7. **Orchestration.** Done in part: a daily Airflow DAG, `univ3_daily`, runs fetch, load,
-   dbt and reconciliation in order, with retries and a backfill by date
+   a check of the day, dbt and reconciliation in order and records each run, with retries and a backfill by date
    ([airflow/README.md](airflow/README.md), [decision 25](DECISIONS.md)). What is missing is
    an orchestrator that knows the data (asset checks, freshness: Dagster or Airflow assets).
    A task that fails its last try posts a comment on the issue "Pipeline alerts"
