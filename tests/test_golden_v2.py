@@ -16,6 +16,7 @@ from decimal import Decimal
 import pytest
 
 from evalkit import fixture, golden
+from tests.conftest import OwnDatabases
 from univ3_indexer import clickhouse as ch
 from univ3_indexer import config
 
@@ -293,11 +294,11 @@ def test_every_reference_sql_returns_exactly_the_stored_answer(on_fixture, cases
 
 
 def test_regenerating_gives_the_same_bytes(clickhouse):
-    count = "SELECT count() FROM system.databases WHERE name LIKE 'test_%'"
-    before = clickhouse.query(count).result_rows
-    text = golden.generate(clickhouse, TEMPLATES, HAND, SEED, DEV_FRACTION)
+    admin = OwnDatabases(clickhouse)
+    text = golden.generate(admin, TEMPLATES, HAND, SEED, DEV_FRACTION)
     assert text.encode() == GOLDEN.read_bytes()
-    assert clickhouse.query(count).result_rows == before  # its database is gone again
+    assert len(admin.created) == 1
+    assert admin.still_there() == []  # its database is gone again
 
 
 def test_every_label_and_date_answer_of_a_template_is_a_unique_maximum(on_fixture, specs):
