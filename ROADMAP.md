@@ -83,7 +83,10 @@ bottom.
 ## R03. Re-test the coverage-based default with the new guards
 
 - Tags: `needs-run`
-- Status: blocked: waiting for the owner's three runs on https://github.com/orwee/univ3-clickhouse-indexer/pull/100 (`waiting-runs`)
+- Status: todo
+- Note: https://github.com/orwee/univ3-clickhouse-indexer/pull/100 was merged on 2026-11-17 before its three runs and reverted the same day in
+  https://github.com/orwee/univ3-clickhouse-indexer/pull/106, so `main` holds neither the sixth entry nor the prompt change. Both come back
+  in a pull request of their own; the notes below were written before that.
 - Note: the owner decided on 2026-10-27: #100 is not merged before the runs are fetched and
   the rule is applied on it; the reference stays `zero-day`, as the sixth entry says.
 - Note: prepared on 2026-10-27 at the owner's request (Inbox #94): the sixth entry and the
@@ -270,7 +273,7 @@ bottom.
 ## R14. Pre-register a refusal paragraph for other sources and other protocol versions
 
 - Tags: `needs-run`
-- Status: blocked: waits for R03's result (#100)
+- Status: blocked: waits for R03's result
 - Note: the owner said yes on 2026-10-27 in the Inbox (#94): the paragraph drafted in #98's
   description, with the per-run-means guards of R13. Tag changed to `needs-run` in https://github.com/orwee/univ3-clickhouse-indexer/pull/100.
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/98
