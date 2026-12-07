@@ -1,6 +1,6 @@
 """univ3_daily: the pipeline as it is today, once per UTC day.
 
-fetch_day -> load_swaps -> dbt_run -> dbt_test -> reconcile
+fetch_day -> load_swaps -> check_day -> dbt_run -> dbt_test -> reconcile
 
 Each task is one command that already exists (see the Makefile). The DAG only decides the
 order, the schedule and what to do when a command fails. airflow/README.md explains the
@@ -63,6 +63,15 @@ with DAG(
         task_id="load_swaps",
         bash_command=RUN + "make load",
     )
+    # Is the day that was just loaded all there? Exits non-zero, with the reason in the log,
+    # when no listed pool has a swap that day or the latest one is more than an hour before
+    # the day's end (src/univ3_indexer/day_check.py), so that dbt does not model a day that
+    # stopped early.
+    check_day = BashOperator(
+        task_id="check_day",
+        bash_command=RUN
+        + "PYTHONPATH=src uv run python -m univ3_indexer.day_check --date {{ ds }}",
+    )
     # `seed` first: the pools table (from pools.yml) that the models join to.
     dbt_run = BashOperator(
         task_id="dbt_run",
@@ -77,4 +86,4 @@ with DAG(
         bash_command=RUN + "make sanity && make fetch-external && make reconcile",
     )
 
-    fetch_day >> load_swaps >> dbt_run >> dbt_test >> reconcile
+    fetch_day >> load_swaps >> check_day >> dbt_run >> dbt_test >> reconcile

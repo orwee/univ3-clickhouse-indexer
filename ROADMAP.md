@@ -341,8 +341,12 @@ bottom.
 
 ## R18. The daily DAG stops when the day it loaded is incomplete
 
-- Tags: `proposed`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the alert of R05 names the failed task, `check_day`, and the day, not the reason: `pipeline_alert` posts no error message on purpose. The reason is in the task's log.
 - Pillar: A
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
 - **Why.** `univ3_daily` runs `fetch_day >> load_swaps >> dbt_run >> dbt_test >> reconcile`,

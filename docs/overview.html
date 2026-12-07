@@ -337,7 +337,8 @@ footer p{margin:0}
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7 11l3-3.5M7 13l3 3.5M14 7.5l3 3M14 16.5l3-3"/></svg></div>
       <h3>Orchestration</h3>
       <ul>
-        <li>Apache Airflow 3 DAG: fetch, load, model, test, reconcile</li>
+        <li>Apache Airflow 3 DAG: fetch, load, check the day, model, test, reconcile</li>
+        <li>The run stops before the models when the day it loaded looks cut short</li>
         <li>One UTC day at a time, with retries and backfills by date</li>
         <li>Its own Docker Compose file; secrets only from files outside the repository</li>
         <li>Opt-in, and not yet run on the real data</li>

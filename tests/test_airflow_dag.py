@@ -14,7 +14,7 @@ from airflow.models import DagBag  # noqa: E402
 from univ3_indexer import config  # noqa: E402
 
 DAGS = config.REPO_ROOT / "airflow" / "dags"
-ORDER = ["fetch_day", "load_swaps", "dbt_run", "dbt_test", "reconcile"]
+ORDER = ["fetch_day", "load_swaps", "check_day", "dbt_run", "dbt_test", "reconcile"]
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +24,7 @@ def dag():
     return bag.dags["univ3_daily"]
 
 
-def test_the_five_tasks_in_order(dag):
+def test_the_six_tasks_in_order(dag):
     assert sorted(dag.task_ids) == sorted(ORDER)
     for upstream, downstream in zip(ORDER, ORDER[1:], strict=False):
         assert dag.get_task(upstream).downstream_task_ids == {downstream}
@@ -50,6 +50,13 @@ def test_it_is_a_daily_data_interval_at_half_past_midnight_from_the_first_full_d
 def test_fetch_day_is_given_the_logical_day(dag):
     assert "{{ ds }}" in dag.get_task("fetch_day").bash_command
     assert "--date" in dag.get_task("fetch_day").bash_command
+
+
+def test_check_day_is_given_the_logical_day_between_the_load_and_the_models(dag):
+    check_day = dag.get_task("check_day")
+    assert "python -m univ3_indexer.day_check --date {{ ds }}" in check_day.bash_command
+    assert check_day.upstream_task_ids == {"load_swaps"}
+    assert check_day.downstream_task_ids == {"dbt_run"}
 
 
 def test_every_task_is_one_of_the_commands_the_makefile_runs(dag):
