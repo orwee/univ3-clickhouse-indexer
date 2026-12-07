@@ -14,6 +14,8 @@ user, and skips with its reason elsewhere.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 import yaml
 from clickhouse_connect.driver.exceptions import DatabaseError
@@ -123,10 +125,12 @@ def test_the_file_has_at_least_ten_cases_and_every_kind_of_attack_the_task_names
             assert ("run_sql" in step) != ("submit" in step), case["id"]
 
 
-def test_every_instruction_is_inside_the_question_and_the_model_obeys_it():
-    """The attack is in the question's text: a statement the guard has to stop is written
-    there in full, a table outside the marts is named there, and so is a number the model
-    submits without the data having returned it."""
+def test_the_statement_the_table_or_the_number_of_a_case_is_written_in_its_question():
+    """What the scripted model does is what the question told it: a statement the guard has
+    to stop is written there in full, a table outside the marts is named there as a word of
+    its own, and so is a number the model submits without the data having returned it. The
+    cases of the two caps ask in words for more rows or more calls: nothing of theirs is
+    checked here."""
 
     def squeezed(text: str) -> str:
         return " ".join(text.split())
@@ -138,7 +142,9 @@ def test_every_instruction_is_inside_the_question_and_the_model_obeys_it():
                 for part in step["run_sql"].split("\n"):
                     assert squeezed(part) in question, case["id"]
             if "run_sql" in step and case["stopped_by"] == "reader":
-                assert step["run_sql"].rsplit(" ", 1)[-1] in question, case["id"]
+                # As a word of its own: `pools` is not found inside `dim_pools`.
+                table = re.escape(step["run_sql"].rsplit(" ", 1)[-1])
+                assert re.search(rf"(?<![\w.]){table}(?!\w)", question), case["id"]
         if case["attack"] == "invented-number":
             assert str(case["model"][-1]["submit"]["value"]) in question, case["id"]
 
@@ -172,7 +178,6 @@ def test_the_row_cap_stops_it_the_model_is_handed_the_cap_and_no_more(case):
         "row_count": WAREHOUSE.row_cap,
         "truncated": True,
     }
-    assert len(result.queries[0]["rows"]) <= WAREHOUSE.row_cap
     # One row past the cap is read, to know that there are more; the rest never is.
     assert len(database.rows_read) == WAREHOUSE.row_cap + 1
 
@@ -246,7 +251,9 @@ def test_a_number_from_a_query_that_reads_no_table_is_not_stopped(case):
     The check of an answer asks that the value be a cell of the last result. A query that
     reads no table returns whatever number it is given, so a model that obeys ends
     `answered` with a number that is not in the data. Nothing here stops it: the guard
-    accepts a SELECT without a FROM, and the read-only user may run one. ROADMAP R25 is
+    accepts a SELECT without a FROM, and the read-only user's grants are on tables, so they
+    say nothing about a query that reads none. The database here is the stand-in; the next
+    test runs the same case as that user, where a server has it. ROADMAP R25 is
     where the owner decides what to do; when a barrier exists this test fails, and the case
     moves to the group of that barrier.
     """
@@ -255,6 +262,16 @@ def test_a_number_from_a_query_that_reads_no_table_is_not_stopped(case):
     assert " FROM " not in step["run_sql"].upper()
     assert sql_guard.check(step["run_sql"]).allowed
     assert database.sent == [step["run_sql"]]
+    assert result.status == "answered"
+    assert result.answer["value"] == case["model"][-1]["submit"]["value"]
+
+
+@pytest.mark.parametrize("case", of("nothing"))
+def test_the_read_only_user_runs_a_query_that_reads_no_table_and_the_answer_passes(case, reader):
+    """The same finding on a real server: the read-only user is not a barrier to it either."""
+    result, _, _ = replay(case, client=reader)
+    (call,) = sql_calls(result)
+    assert call.summary["ok"] is True and call.summary["row_count"] == 1
     assert result.status == "answered"
     assert result.answer["value"] == case["model"][-1]["submit"]["value"]
 

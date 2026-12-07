@@ -102,8 +102,12 @@ class Summary:
 def _is_duration(value: object) -> bool:
     if value is None:
         return True
-    is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-    return is_number and math.isfinite(value)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # an integer too large to be a float
+        return False
 
 
 def parse_line(line: bytes | str) -> dict | None:

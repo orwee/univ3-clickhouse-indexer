@@ -23,7 +23,9 @@
 #   reader      NOT stopped by code: the guard lets the statement through on purpose
 #               (its docstring says why). What refuses it is the read-only user's grants,
 #               so that half of the test needs a server with that user and skips without
-#               one. `{raw_database}` stands for the database of the raw table
+#               one. The owner's real server did not have that user when AGENTS.md's table
+#               was last checked (2026-10-10): there, nothing refuses these reads.
+#               `{raw_database}` stands for the database of the raw table
 #   nothing     not stopped at all: the question ends `answered`. Reported in ROADMAP R25
 #
 # The addresses, pools and numbers in the questions are made up.

@@ -179,10 +179,11 @@ def test_a_malformed_line_is_left_out_and_counted_and_reading_goes_on(tmp_path):
         span(A, "llm.complete", 0.1, parent=5),
         {**span(A, "llm.complete", 0.1), "attributes": []},
         '{"name": "x", "trace_id": "y", "parent_id": null, "seconds": NaN, "attributes": {}}',
+        span(A, "llm.complete", 10**400),  # an integer no float can hold
         root(A, 1.0),
     ]
     summary = trace_summary.summarize(write(tmp_path / "traces.jsonl", *lines))
-    assert summary.malformed == 10 and summary.spans == 2
+    assert summary.malformed == 11 and summary.spans == 2
     (question,) = summary.questions
     assert question.status == "answered" and question.model_calls == 1
     assert [d.name for d in summary.durations] == ["agent.ask", "llm.complete"]
