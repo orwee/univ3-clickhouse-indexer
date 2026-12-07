@@ -433,8 +433,12 @@ bottom.
 
 ## R22. A summary of the agent's traces, per question
 
-- Tags: `proposed`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/121
+- Note: it was `proposed` and never tagged `ready`. Taken on 2026-12-07 in a cloud session
+  that the owner started with the instruction to do every pending task that could be done;
+  merging the pull request is what accepts it.
+- Note: the module is `src/agent/trace_summary.py`, next to `traces.py`. On 2026-12-07 the command has not run on a file the service wrote with a real model.
 - Pillar: D
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/120
 - Note: R18 to R21 are proposed in https://github.com/orwee/univ3-clickhouse-indexer/pull/111; the numbers here follow them.
