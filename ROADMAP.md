@@ -335,3 +335,58 @@ bottom.
     change come back in a pull request of their own.
   - R14's status names R03 and no longer #100.
   - Nothing else in either task is rewritten, and no file but `ROADMAP.md` changes.
+
+## R26. Freshness of the raw table, declared in dbt
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: A
+- Note: numbered after R25, which #121 adds; R18 to R25 are in open pull requests.
+- **Why.** Competence row: data freshness as a check, not a sentence → `dbt/models/staging/sources.yml`.
+  The README says the tables still end on 2026-09-25, and nothing in the project would say
+  so by itself: `raw_swaps` is declared as a dbt source with no `freshness` and no
+  `loaded_at_field`, although it has `block_timestamp`.
+- **Done when.**
+  - `raw_swaps` in `sources.yml` has `loaded_at_field: block_timestamp` and a
+    `freshness` with `warn_after` and `error_after`, the hours chosen from decision 25 (the
+    DAG loads one UTC day after finality) and stated in the pull request.
+  - A test reads `sources.yml` without a server and fails if either is missing.
+  - `airflow/README.md` or the README's "How to run it" gives the command
+    (`dbt source freshness`) and says that, on today's data, it errors, and why.
+  - The DAG is not changed; adding the check to it is a task of its own.
+
+## R27. The landing zone and the reader's access as Terraform, validated in CI
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: C
+- **Why.** Competence row: infrastructure as code → `infra/`. The README's item 1 keeps the
+  raw landing "in object storage for replay", and item 9 moves cold partitions to object
+  storage; neither exists, and nothing in the repository is described as code but the
+  ClickHouse container.
+- **The owner decides.** Terraform in CI is a new tool (AGENTS.md, section 7), and which
+  provider. Nothing is ever applied: no account, no key, no state outside the run.
+- **Done when.**
+  - `infra/` holds one small module: a bucket for the JSONL landing zone with versioning, a
+    lifecycle rule to a colder class, public access blocked, and a read-only role for it;
+    variables for names, no account ids or addresses.
+  - A CI job runs `terraform fmt -check` and `terraform validate` with no credentials.
+  - `infra/README.md` says what is declared, what is not applied and why, in a few lines.
+
+## R28. Retrieval recall as a regression test on the live documents
+
+- Tags: `proposed`
+- Status: todo
+- Pillar: D
+- **Why.** Competence row: a RAG component with a regression guard → `tests/`. The
+  retrieval results say "the search runs over the live documents, so later edits move these
+  numbers" (`evals/results/2026-10-20_retrieval_sources.md`): any pull request that edits
+  `README.md`, `DECISIONS.md` or `docs/` can lower recall@5 and no check notices.
+- **Done when.**
+  - A test runs `evalkit.retrieval` on `evals/rag_cases.jsonl`, split `test`, source `docs`,
+    over the documents of the working copy, and fails when recall@5 falls below a floor
+    read from the committed results file, minus a margin stated in the test.
+  - A second test shows it fails on a copy of the documents with the target section of
+    one case removed.
+  - No model, no network, no server; it runs in `make test`. The labels are still the
+    model's, and the test's docstring says so.
